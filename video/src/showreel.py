@@ -72,7 +72,8 @@ for f in range(frames):
         canvas.paste(img, ((i % COLS) * T, (i // COLS) * T))
     frame = canvas.crop((0, yoff, W, yoff + H))
     if f == 0:
-        frame.save(poster, quality=82, optimize=True, progressive=True)
+        # the poster sits under a dark gradient until the video starts: 1920 px is plenty
+        frame.resize((1920, 1080), Image.LANCZOS).save(poster, quality=80, optimize=True, progressive=True)
     enc.stdin.write(frame.tobytes())
 enc.stdin.close()
 if enc.wait() != 0:

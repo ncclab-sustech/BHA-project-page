@@ -13,6 +13,18 @@
       "nav.how": "How it works",
       "nav.results": "Results",
       "nav.vision": "Vision",
+      "nav.paper": "Paper",
+      "aff.1": "Tsinghua University",
+      "aff.2": "Southern University of Science and Technology",
+      "aff.c": "Corresponding authors",
+      "chip.loso": "chance, on a brain never seen",
+      "paper.kicker": "The paper",
+      "paper.status": "Manuscript under peer review, 2026.",
+      "paper.cite": "Cite this work",
+      "paper.copy": "Copy BibTeX",
+      "paper.copied": "Copied",
+      "ack.t": "Acknowledgements",
+      "ack.b1": "BHA builds on public datasets and open models. We thank their authors for making them available.",
       "nav.cta": "Watch the film",
       "nav.report": "Tech report",
       "res.report": "Read the technical report →",
@@ -172,7 +184,7 @@
       "expl.kicker": "The explainer",
       "expl.title": "Four minutes. One idea.",
       "expl.lede": "Want the mechanism? A narrated walk-through in English: what we record, why brains and vision models describe one world, what the model learns from four teachers, what comes out, and what is still open.",
-      "footer": "Anonymous project page · manuscript under peer review · built on THINGS-EEG2, THINGS-MEG, OpenCLIP, DFN, MAE, DINOv2, SDXL-Turbo and IP-Adapter."
+      "footer": "Beyond Hierarchical Alignment · manuscript under peer review · the photographs shown are test images from the THINGS database."
     },
     zh: {
       "nav.film": "短片",
@@ -180,6 +192,18 @@
       "nav.how": "原理",
       "nav.results": "结果",
       "nav.vision": "愿景",
+      "nav.paper": "论文",
+      "aff.1": "清华大学",
+      "aff.2": "南方科技大学",
+      "aff.c": "通讯作者",
+      "chip.loso": "随机水平 · 从未见过的大脑",
+      "paper.kicker": "论文",
+      "paper.status": "论文同行评审中，2026。",
+      "paper.cite": "引用本文",
+      "paper.copy": "复制 BibTeX",
+      "paper.copied": "已复制",
+      "ack.t": "致谢",
+      "ack.b1": "BHA 建立在公开数据集与开源模型之上，感谢它们的作者将其公开。",
       "nav.cta": "观看短片",
       "nav.report": "技术报告",
       "res.report": "阅读技术报告 →",
@@ -339,7 +363,7 @@
       "expl.kicker": "讲解片",
       "expl.title": "四分钟，一个想法。",
       "expl.lede": "想了解机制？英文旁白逐步讲解：我们记录什么、为什么大脑与视觉模型描述的是同一个世界、模型从四位教师学到什么、输出什么、还有什么未解。",
-      "footer": "匿名项目主页 · 论文同行评审中 · 基于 THINGS-EEG2、THINGS-MEG、OpenCLIP、DFN、MAE、DINOv2、SDXL-Turbo 与 IP-Adapter 构建。"
+      "footer": "Beyond Hierarchical Alignment · 论文同行评审中 · 页面展示的照片为 THINGS 数据库的测试图像。"
     }
   };
 
