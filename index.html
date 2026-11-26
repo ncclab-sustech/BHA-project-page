@@ -16,7 +16,7 @@
       href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css?v=8" />
+    <link rel="stylesheet" href="styles.css?v=9" />
   </head>
   <body>
     <nav class="nav" id="nav">
@@ -78,11 +78,11 @@
           <div class="sec__head reveal">
             <p class="kicker" data-i18n="film.kicker">The film</p>
             <h2 class="h2" data-i18n-html="film.title">Every second, <span class="grad">your brain is drawing.</span></h2>
-            <p class="lede" data-i18n="film.lede">A 103-second brand film in seven chapters: from the 86 billion neurons inside you, through a century of listening, to the first picture read back from a cap of electrodes, the one world that every eye, human or machine, is looking at, a brain the decoder has never met, and a bird made of light. Every frame is real material: one participant’s EEG, the pictures they saw, the pictures BHA decoded, and the model’s own attribution maps. Sound on.</p>
+            <p class="lede" data-i18n="film.lede">A 103-second brand film in seven chapters: from the 86 billion neurons inside you, through a century of recordings, to the first picture read back from a cap of electrodes, the one world that every eye, human or machine, is looking at, a brain the decoder has never met, and a bird made of light. Every frame is real material: one participant’s EEG, the pictures they saw, the pictures BHA decoded, and the model’s own attribution maps. Sound on.</p>
           </div>
           <div class="player reveal" id="player">
             <video id="film-video" class="player__video" preload="metadata" playsinline controls poster="video/brand_poster.jpg">
-              <source src="video/brand.mp4" type="video/mp4" />
+              <source src="video/brand.mp4?v=2" type="video/mp4" />
             </video>
             <button type="button" class="player__btn" id="film-play" aria-label="Play the film">
               <span class="player__ring" aria-hidden="true"></span>
@@ -90,7 +90,7 @@
             </button>
             <div class="player__meta" aria-hidden="true">
               <span class="player__tag">BHA · film</span>
-              <span class="player__dur" id="film-dur">1:24</span>
+              <span class="player__dur" id="film-dur">1:43</span>
             </div>
           </div>
 
@@ -111,7 +111,7 @@
               </button>
               <div class="player__meta" aria-hidden="true">
                 <span class="player__tag">BHA · explainer</span>
-                <span class="player__dur" id="film-dur2">3:13</span>
+                <span class="player__dur" id="film-dur2">3:49</span>
               </div>
             </div>
           </div>
@@ -129,24 +129,27 @@
 
           <div class="demo reveal" id="demo">
             <div class="demo__stage">
-              <div class="demo__col">
+              <div class="demo__col demo__col--seen">
                 <span class="demo__lbl" data-i18n="dec.seen">What they saw</span>
                 <div class="demo__frame"><img id="demo-seen" src="assets/showcase/cheetah_gt.jpg" alt="Seen image" width="512" height="512" /></div>
+                <div class="demo__cap"><span class="demo__name"><b id="demo-name">cheetah</b><span id="demo-sub"></span></span></div>
               </div>
+              <span class="demo__arrow" aria-hidden="true"></span>
               <div class="demo__col demo__col--mid">
                 <span class="demo__lbl" data-i18n="dec.eeg">Their brain, 63 channels</span>
-                <div class="demo__eeg"><canvas id="demo-eeg" width="320" height="320"></canvas><span class="demo__ms" id="demo-ms">0 ms</span></div>
-                <span class="demo__arrow" aria-hidden="true">→</span>
+                <div class="demo__frame demo__frame--eeg"><canvas id="demo-eeg" width="640" height="640" aria-label="EEG traces"></canvas></div>
+                <div class="demo__cap"><span class="demo__track" aria-hidden="true"><i id="demo-bar"></i></span><span class="demo__ms" id="demo-ms">0 ms</span></div>
               </div>
-              <div class="demo__col">
+              <span class="demo__arrow" aria-hidden="true"></span>
+              <div class="demo__col demo__col--out">
                 <span class="demo__lbl demo__lbl--out" data-i18n="dec.out">What BHA decoded</span>
                 <div class="demo__frame demo__frame--out"><canvas id="demo-out" width="512" height="512"></canvas></div>
-                <div class="demo__draws" id="demo-draws"></div>
+                <div class="demo__cap"><span class="demo__capl" data-i18n="dec.draws">Three decodes</span><div class="demo__draws" id="demo-draws"></div></div>
               </div>
             </div>
-            <div class="demo__picker" id="demo-picker"></div>
-            <div class="demo__foot">
-              <span id="demo-name">cheetah</span> · <span data-i18n="dec.foot">participant 08 · THINGS-EEG2 held-out image · three independent decodes</span>
+            <div class="demo__pick">
+              <div class="demo__pickhead"><b data-i18n="dec.pick">Pick a picture</b><span class="demo__foot" data-i18n="dec.foot">THINGS-EEG2 held-out image · three independent decodes · best of ten participants shown</span></div>
+              <div class="demo__picker" id="demo-picker"></div>
             </div>
           </div>
 
@@ -163,42 +166,53 @@
           <div class="sec__head reveal">
             <p class="kicker" data-i18n="how.kicker">How it works</p>
             <h2 class="h2" data-i18n-html="how.title">One brain model, <span class="grad">four teachers.</span></h2>
-            <p class="lede" data-i18n="how.lede">Every vision model sees an image differently. Instead of picking one — or averaging them into a single target — BHA lets four of them teach a single brain model and keeps their opinions separate when it matters.</p>
+            <p class="lede" data-i18n="how.lede">Every vision model sees an image differently. Instead of picking one — or averaging them into a single target — BHA lets four of them teach a single brain model and keeps their views separate when it matters.</p>
           </div>
 
-          <div class="steps">
-            <article class="step reveal">
-              <div class="step__art step__art--listen" aria-hidden="true">
-                <canvas id="art-listen" width="520" height="340"></canvas>
+          <ol class="steps">
+            <li class="step reveal">
+              <div class="step__art step__art--record" aria-hidden="true">
+                <canvas id="art-record" width="640" height="400"></canvas>
+                <span class="step__tag" data-i18n="how.s1tag">Real EEG · 8 of 63 channels</span>
               </div>
-              <span class="step__n">01</span>
-              <h3 data-i18n="how.s1t">Listen</h3>
+              <div class="step__head"><span class="step__n">01</span><h3 data-i18n="how.s1t">Record</h3></div>
               <p data-i18n="how.s1b">A 63-electrode cap records the brain’s response to a picture: a few hundred milliseconds of electrical activity, noisy and faint.</p>
-            </article>
-            <article class="step reveal">
+              <dl class="step__io">
+                <div><dt data-i18n="how.in">In</dt><dd data-i18n="how.s1in">A picture on a screen</dd></div>
+                <div><dt data-i18n="how.out">Out</dt><dd data-i18n="how.s1out">EEG or MEG signal</dd></div>
+              </dl>
+            </li>
+            <li class="step reveal">
               <div class="step__art step__art--learn" aria-hidden="true">
                 <div class="orbit">
-                  <div class="orbit__core"><span>BHA</span></div>
                   <div class="orbit__ring"></div>
-                  <div class="orbit__sat" style="--i:0"><span>CLIP</span></div>
+                  <div class="orbit__core"><span>BHA</span></div>
+                  <div class="orbit__sat" style="--i:0"><span>OpenCLIP</span></div>
                   <div class="orbit__sat" style="--i:1"><span>DFN</span></div>
                   <div class="orbit__sat" style="--i:2"><span>MAE</span></div>
-                  <div class="orbit__sat" style="--i:3"><span>DINO</span></div>
+                  <div class="orbit__sat" style="--i:3"><span>DINOv2</span></div>
                 </div>
               </div>
-              <span class="step__n">02</span>
-              <h3 data-i18n="how.s2t">Learn from four teachers</h3>
-              <p data-i18n="how.s2b">The brain model is trained to predict what four different vision models would say about the picture. Each teacher keeps its own read-out, and learned weights decide how much each opinion counts.</p>
-            </article>
-            <article class="step reveal">
+              <div class="step__head"><span class="step__n">02</span><h3 data-i18n="how.s2t">Learn from four teachers</h3></div>
+              <p data-i18n="how.s2b">The brain model is trained to predict what four different vision models see in the picture. Each teacher keeps its own read-out, and learned weights decide how much each view counts.</p>
+              <dl class="step__io">
+                <div><dt data-i18n="how.in">In</dt><dd data-i18n="how.s2in">EEG or MEG signal</dd></div>
+                <div><dt data-i18n="how.out">Out</dt><dd data-i18n="how.s2out">One shared view, four teacher views</dd></div>
+              </dl>
+            </li>
+            <li class="step reveal">
               <div class="step__art step__art--gen" aria-hidden="true">
                 <div class="gen"><img src="assets/showcase/strawberry_gen0.jpg" alt="" width="512" height="512" /><div class="gen__noise"></div></div>
+                <span class="step__tag" data-i18n="how.s3tag">Decoded from EEG</span>
               </div>
-              <span class="step__n">03</span>
-              <h3 data-i18n="how.s3t">Generate</h3>
+              <div class="step__head"><span class="step__n">03</span><h3 data-i18n="how.s3t">Generate</h3></div>
               <p data-i18n="how.s3b">The prediction steers a frozen image generator. Nothing about the generator is retrained, so a better one can be swapped in tomorrow.</p>
-            </article>
-          </div>
+              <dl class="step__io">
+                <div><dt data-i18n="how.in">In</dt><dd data-i18n="how.s3in">The brain model’s prediction</dd></div>
+                <div><dt data-i18n="how.out">Out</dt><dd data-i18n="how.s3out">The picture, reconstructed</dd></div>
+              </dl>
+            </li>
+          </ol>
 
           <details class="more reveal">
             <summary data-i18n="how.more">For researchers: the architecture figure</summary>
@@ -287,7 +301,7 @@
           <article class="lesson reveal">
             <div class="lesson__text">
               <span class="lesson__n">05</span>
-              <h3 data-i18n="ins.l5.t">When the brain speaks: two windows, 100 and 220 ms.</h3>
+              <h3 data-i18n="ins.l5.t">When the decision is made: two windows, 100 and 220 ms.</h3>
               <p data-i18n="ins.l5.b">Delete a 50 ms slice of the recording and re-run the frozen model. Two slices matter: around 100 ms and around 220 ms after the image appears, where deleting costs up to 60 points of accuracy. The DFN expert and the composed BHA output depend on these windows far more than the DINOv2 and MAE experts — the same pattern on EEG and MEG.</p>
               <p class="lesson__take" data-i18n="ins.l5.k">Takeaway: the decoder keys on the earliest visual responses, not on late cognition — and different AI teachers tap different moments of the response.</p>
             </div>
@@ -439,7 +453,7 @@
       </div>
     </footer>
 
-    <script src="i18n.js?v=8"></script>
-    <script src="script.js?v=7" defer></script>
+    <script src="i18n.js?v=9"></script>
+    <script src="script.js?v=8" defer></script>
   </body>
 </html>
