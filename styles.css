@@ -1421,7 +1421,7 @@ html[lang^="zh"] .h2 {
   }
 }
 
-/* ---------- more / fig ---------- */
+/* ---------- more ---------- */
 .more {
   margin-top: 2.5rem;
   border-top: 1px solid var(--line-2);
@@ -1454,17 +1454,6 @@ html[lang^="zh"] .h2 {
 
 .more[open] summary::before {
   transform: rotate(45deg);
-}
-
-.fig {
-  margin: 0.5rem 0 1rem;
-}
-
-.fig img {
-  border-radius: 16px;
-  border: 1px solid var(--line);
-  background: #fff;
-  width: 100%;
 }
 
 /* ---------- results ---------- */

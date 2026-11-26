@@ -67,7 +67,6 @@
       "how.s2b": "The brain model is trained to predict what four different vision models see in the picture. Each teacher keeps its own read-out, and learned weights decide how much each view counts.",
       "how.s3t": "Generate",
       "how.s3b": "The prediction steers a frozen image generator. Nothing about the generator is retrained, so a better one can be swapped in tomorrow.",
-      "how.more": "For researchers: the architecture figure",
 
       "res.kicker": "Results",
       "res.title": "A new state of the art, <span class=\"grad\">on both EEG and MEG.</span>",
@@ -235,7 +234,6 @@
       "how.s2b": "脑模型学习预测四个不同视觉模型对这张图的「看法」。每位教师保留自己的读出头，由可学习的权重决定各自视角的分量。",
       "how.s3t": "生成",
       "how.s3b": "预测结果驱动一个冻结的图像生成器。生成器不做任何重训，明天就能换上更强的。",
-      "how.more": "给研究者：架构图",
 
       "res.kicker": "结果",
       "res.title": "EEG 与 MEG <span class=\"grad\">双双刷新最先进水平。</span>",
