@@ -99,8 +99,11 @@
       el.classList.add("is-in");
       el.querySelectorAll(".count").forEach(countUp);
     });
-    renderBars("eeg");
-    fillMinis();
+    // the chart containers are looked up further down this file, so draw after it has run
+    setTimeout(function () {
+      renderBars("eeg");
+      fillMinis();
+    }, 0);
   }
 
   /* ---------- film players ---------- */
@@ -148,7 +151,7 @@
         });
       });
     });
-    startListenArt();
+    startRecordArt();
     manifestReady.then(function () {
       demoRun(0, 0, true);
     });
@@ -163,7 +166,9 @@
   var outCv = document.getElementById("demo-out");
   var eegCv = document.getElementById("demo-eeg");
   var msEl = document.getElementById("demo-ms");
+  var barEl = document.getElementById("demo-bar");
   var nameEl = document.getElementById("demo-name");
+  var subEl = document.getElementById("demo-sub");
   var drawsEl = document.getElementById("demo-draws");
   var pickerEl = document.getElementById("demo-picker");
   var demoIdx = 0, demoGen = 0, demoTimer = null, lastUser = 0, animToken = 0;
@@ -207,9 +212,17 @@
   function drawEEG(fraction, trialIdx) {
     if (!eegCv) return;
     var ctx = eegCv.getContext("2d");
+    // the canvas follows its box (a square on desktop, a strip on phones) so traces are never stretched or cropped
+    var bw = eegCv.clientWidth, bh = eegCv.clientHeight;
+    if (bw && bh) {
+      var k = 640 / bw, cw = 640, chh = Math.round(bh * k);
+      if (eegCv.width !== cw || eegCv.height !== chh) { eegCv.width = cw; eegCv.height = chh; }
+    }
     var W = eegCv.width, H = eegCv.height;
     ctx.clearRect(0, 0, W, H);
-    var chans = eegNorm.length ? eegNorm[trialIdx % eegNorm.length] : null;
+    var all = eegNorm.length ? eegNorm[trialIdx % eegNorm.length] : null;
+    var strip = W / H > 2;
+    var chans = all && strip ? all.slice(all.length - 3) : all;
     var n = chans ? chans.length : 8;
     var rowH = H / (n + 1);
     for (var c = 0; c < n; c++) {
@@ -219,24 +232,26 @@
       var upto = Math.floor(L * fraction);
       for (var i = 0; i < upto; i++) {
         var v = chans ? chans[c][i] : Math.sin(i / 9 + c) * 0.8;
-        var x = (i / (L - 1)) * (W - 24) + 12;
+        var x = (i / (L - 1)) * (W - 48) + 24;
         var y = base - v * rowH * 0.42;
         if (i === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       }
       var hot = c >= n - 3;
-      ctx.lineWidth = hot ? 1.6 : 1.1;
+      ctx.lineWidth = strip ? 2.4 : hot ? 3 : 2;
+      ctx.lineJoin = "round";
       ctx.strokeStyle = hot ? "rgba(159,208,255,0.95)" : "rgba(255,255,255,0.35)";
       ctx.stroke();
       if (upto > 0 && fraction < 1) {
-        var lx = ((upto - 1) / (L - 1)) * (W - 24) + 12;
+        var lx = ((upto - 1) / (L - 1)) * (W - 48) + 24;
         ctx.fillStyle = hot ? "#9fd0ff" : "rgba(255,255,255,0.6)";
         ctx.beginPath();
-        ctx.arc(lx, base - (chans ? chans[c][upto - 1] : 0) * rowH * 0.42, 2.2, 0, Math.PI * 2);
+        ctx.arc(lx, base - (chans ? chans[c][upto - 1] : 0) * rowH * 0.42, 4.4, 0, Math.PI * 2);
         ctx.fill();
       }
     }
     if (msEl) msEl.textContent = Math.round(fraction * 1000) + " ms";
+    if (barEl) barEl.style.width = (fraction * 100).toFixed(1) + "%";
   }
 
   function materialize(img, token, done) {
@@ -276,7 +291,8 @@
     var id = SHOW[i];
     var token = ++animToken;
     seenImg.src = src(id, "gt");
-    nameEl.textContent = pretty(id) + " · " + t("dec.part") + " " + subOf(id);
+    nameEl.textContent = pretty(id);
+    if (subEl) subEl.textContent = t("dec.part") + " " + subOf(id);
     pickerEl.querySelectorAll(".pick").forEach(function (p, k) {
       p.classList.toggle("is-active", k === i);
     });
@@ -359,9 +375,9 @@
     buildWalls();
   });
 
-  /* ---------- listen art (real EEG) ---------- */
-  function startListenArt() {
-    var cv = document.getElementById("art-listen");
+  /* ---------- record art (real EEG) ---------- */
+  function startRecordArt() {
+    var cv = document.getElementById("art-record");
     if (!cv || !eegNorm.length) return;
     var ctx = cv.getContext("2d");
     var W = cv.width, H = cv.height;
@@ -397,7 +413,7 @@
         g.addColorStop(0.6, c >= 5 ? "rgba(159,208,255,0.95)" : "rgba(255,255,255,0.45)");
         g.addColorStop(1, "rgba(255,61,129,0.9)");
         ctx.strokeStyle = g;
-        ctx.lineWidth = c >= 5 ? 1.8 : 1.2;
+        ctx.lineWidth = c >= 5 ? 2.4 : 1.6;
         ctx.stroke();
       }
       if (!reduced) requestAnimationFrame(draw);
@@ -660,6 +676,7 @@
   if (I18N && I18N.onChange) {
     I18N.onChange(function () {
       buildWalls();
+      if (subEl && SHOW[demoIdx]) subEl.textContent = t("dec.part") + " " + subOf(SHOW[demoIdx]);
       if (barsList && barsList.children.length) renderBars(currentMod);
     });
   }
