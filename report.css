@@ -13,6 +13,10 @@ body.rp { background: #fff; color: #14172a; font-size: 17px; line-height: 1.65; 
 .rp-hero h1 { font-family: var(--head); font-weight: 800; font-size: clamp(2.3rem, 5vw, 3.6rem); letter-spacing: -0.04em; line-height: 1.02; margin: 0 0 0.5rem; }
 .rp-sub { font-family: var(--head); font-weight: 600; font-size: clamp(1.25rem, 2.4vw, 1.7rem); letter-spacing: -0.02em; color: var(--ink-2); margin: 0 0 1.4rem; line-height: 1.2; }
 .rp-stand { font-size: 1.15rem; line-height: 1.6; color: var(--muted); margin: 0 0 1.4rem; }
+.rp-authors { margin: 1.1rem 0 0; font-size: 0.95rem; line-height: 1.6; color: var(--ink-2); max-width: 46rem; }
+.rp-authors sup { font-family: var(--mono); font-size: 0.62em; opacity: 0.75; margin-left: 0.1em; }
+.rp-authors > span { display: inline-block; margin-top: 0.3rem; font-size: 0.82rem; color: var(--muted); }
+.rp-authors > span sup { margin: 0 0.2em 0 0; }
 .rp-meta { display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); }
 .rp-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; margin-top: 3rem; padding: 0 1.25rem; }
 .rp-keys div { border-top: 2px solid #14172a; padding-top: 0.9rem; }

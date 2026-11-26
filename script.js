@@ -27,6 +27,10 @@
   function src(id, kind) {
     return "assets/showcase/" + id + "_" + kind + ".jpg";
   }
+  // 288 px copies for the picker and the pair carousel (the seen image and one decode per picture)
+  function thumb(id, kind) {
+    return "assets/showcase/t/" + id + "_" + kind + ".jpg";
+  }
   function pretty(id) {
     return id.replace(/_/g, " ");
   }
@@ -200,7 +204,7 @@
       var b = document.createElement("button");
       b.type = "button";
       b.className = "pick" + (i === 0 ? " is-active" : "");
-      b.innerHTML = '<img src="' + src(id, "gt") + '" alt="' + pretty(id) + '" loading="lazy" width="72" height="72">';
+      b.innerHTML = '<img src="' + thumb(id, "gt") + '" alt="' + pretty(id) + '" loading="lazy" width="64" height="64">';
       b.addEventListener("click", function () {
         lastUser = Date.now();
         demoRun(i, 0, false);
@@ -362,7 +366,7 @@
     if (!rowEl) return;
     var html = "";
     ids.forEach(function (id) {
-      html += '<div class="pair"><img src="' + src(id, "gt") + '" alt="' + pretty(id) + ', seen" loading="lazy" width="200" height="200"><img src="' + src(id, "gen" + (id.length % 3)) + '" alt="' + pretty(id) + ', decoded" loading="lazy" width="200" height="200"><i>' + t("wall.seen") + "</i><i>" + t("wall.dec") + "</i></div>";
+      html += '<div class="pair"><img src="' + thumb(id, "gt") + '" alt="' + pretty(id) + ', seen" loading="lazy" width="140" height="140"><img src="' + thumb(id, "gen" + (id.length % 3)) + '" alt="' + pretty(id) + ', decoded" loading="lazy" width="140" height="140"><i>' + t("wall.seen") + "</i><i>" + t("wall.dec") + "</i></div>";
     });
     rowEl.innerHTML = html + html;
   }
@@ -671,6 +675,26 @@
 
     if (I18N && I18N.onChange) I18N.onChange(function () { renderAttr(curAttr); renderUnits(); renderTemporal(); });
   })();
+
+  /* ---------- copy BibTeX ---------- */
+  var copyBtn = document.getElementById("cite-copy"), bib = document.getElementById("cite-bib");
+  if (copyBtn && bib) {
+    copyBtn.addEventListener("click", function () {
+      var text = bib.textContent.replace(/\n\s{12}/g, " ");
+      function done() {
+        copyBtn.textContent = t("paper.copied");
+        copyBtn.classList.add("is-done");
+        setTimeout(function () { copyBtn.textContent = t("paper.copy"); copyBtn.classList.remove("is-done"); }, 1600);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () {});
+      else {
+        var r = document.createRange(); r.selectNodeContents(bib);
+        var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+        try { document.execCommand("copy"); done(); } catch (e) {}
+        s.removeAllRanges();
+      }
+    });
+  }
 
   /* ---------- i18n re-render ---------- */
   if (I18N && I18N.onChange) {

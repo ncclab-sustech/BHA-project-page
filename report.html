@@ -6,13 +6,22 @@
     <title>BHA — Technical report</title>
     <meta name="description" content="Technical report for BHA (Beyond Hierarchical Alignment): results, model, ablations, interpretability and analysis for non-invasive brain visual decoding." />
     <meta name="theme-color" content="#ffffff" />
+    <link rel="canonical" href="https://ncclab-sustech.github.io/BHA-project-page/report.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="BHA" />
+    <meta property="og:title" content="BHA technical report — Beyond Hierarchical Alignment" />
+    <meta property="og:description" content="Model, ablations, readout tests, interpretability and limitations of a brain visual decoder that learns from four vision teachers." />
+    <meta property="og:url" content="https://ncclab-sustech.github.io/BHA-project-page/report.html" />
+    <meta property="og:image" content="https://ncclab-sustech.github.io/BHA-project-page/assets/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://ncclab-sustech.github.io/BHA-project-page/assets/og.jpg" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%2306c7f1'/%3E%3Cstop offset='.5' stop-color='%237c3aed'/%3E%3Cstop offset='1' stop-color='%23ff3d81'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='14' y='14' width='36' height='36' rx='8' transform='rotate(45 32 32)' fill='url(%23g)'/%3E%3C/svg%3E" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css" />
-    <link rel="stylesheet" href="styles.css?v=10" />
-    <link rel="stylesheet" href="report.css?v=9" />
+    <link rel="stylesheet" href="styles.css?v=11" />
+    <link rel="stylesheet" href="report.css?v=10" />
   </head>
   <body class="rp">
     <nav class="nav is-scrolled rp-nav" id="nav">
@@ -32,7 +41,8 @@
         <h1>Beyond Hierarchical Alignment</h1>
         <p class="rp-sub">Distilling teacher diversity for brain visual decoding</p>
         <p class="rp-stand">A non-invasive brain decoder that learns from four vision models at once, composes their predictions, and reconstructs what a person saw with a frozen image generator. This report covers what works, what does not, and what the learned representations reveal.</p>
-        <div class="rp-meta"><span>Anonymous during review</span><span>THINGS-EEG2 · THINGS-MEG</span><span>Every number from the manuscript or its follow-up tests</span><span>~20 min read</span></div>
+        <p class="rp-authors">Dongyang Li<sup>1,2,3</sup>, Peng Jiang<sup>1</sup>, Jiayu Zuo<sup>2,3</sup>, Chen Wei<sup>2,3</sup>, Mei Wang<sup>1</sup>, Liyuan Wang<sup>1,†</sup>, Xiaoxuan Jia<sup>1,†</sup>, Quanying Liu<sup>2,3,†</sup><br><span><sup>1</sup>Tsinghua University · <sup>2</sup>Southern University of Science and Technology · <sup>3</sup>Omni-Intelligence · <sup>†</sup>Corresponding authors</span></p>
+        <div class="rp-meta"><span>Manuscript under peer review</span><span>THINGS-EEG2 · THINGS-MEG</span><span>Every number from the manuscript or its follow-up tests</span><span>~20 min read</span></div>
       </div>
       <div class="rp-keys rp-wide">
         <div><b>93.9<i>%</i></b><span>EEG 200-way Top-1, within participant</span><em>previous best 82.6%</em></div>
@@ -540,7 +550,7 @@
       </main>
     </div>
 
-    <footer class="foot"><div class="wrap foot__in"><span class="foot__brand"><span class="nav__logo" aria-hidden="true"></span>BHA</span><span>Technical report · anonymous · built on THINGS-EEG2, THINGS-MEG, OpenCLIP, DFN, MAE, DINOv2, SDXL-Turbo and IP-Adapter.</span></div></footer>
+    <footer class="foot"><div class="wrap foot__in"><span class="foot__brand"><span class="nav__logo" aria-hidden="true"></span>BHA</span><span>Technical report · manuscript under peer review · built on THINGS-EEG2, THINGS-MEG, OpenCLIP, DFN, MAE, DINOv2, SDXL-Turbo and IP-Adapter.</span></div></footer>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
