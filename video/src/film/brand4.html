@@ -74,11 +74,15 @@ const L=(a,b,p)=>a+(b-a)*p;
 const SHOW=encodeURI(window.SHOW_DIR||'');const INS=encodeURI(window.INS_DIR||'');
 const src=(id,k)=>SHOW+'/'+id+'_'+k+'.jpg';
 const IDS=['antelope','basil','beaver','bok_choy','bullet','cart','cashew','cheese','cheetah','chest2','chime','coat','coconut','coffee_bean','crib','crow','dagger','dessert','espresso','folder','fruit','goose','gopher','jelly_bean','kettle','lamb','lettuce','meatloaf','music_box','okra','omelet','orange','pajamas','panther','pear','pepper1','pheasant','pie','popsicle','possum','raspberry','scallion','seed','strawberry','suit','television','tomato_sauce','treadmill','wheelchair'];
+// the 200 THINGS-EEG2 test images (assets/test200), used for every background mosaic so no picture repeats
+const T200=window.T200||IDS;const T200_DIR=encodeURI(window.T200_DIR||'');const tsrc=id=>T200_DIR+'/'+id+'.jpg';
+function shuffled(a,r){const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(r()*(i+1));const x=b[i];b[i]=b[j];b[j]=x;}return b;}
 function el(tag,cls,html,st){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;if(st)for(const k in st){const v=st[k];e.style[k]=(typeof v==='number'&&k!=='opacity'&&k!=='zIndex')?v+'px':v;}return e;}
 function svgEl(n,at){const e=document.createElementNS('http://www.w3.org/2000/svg',n);for(const k in at||{})e.setAttribute(k,at[k]);return e;}
 function words(parent,text,cls,st){const h=el('div','line '+cls,'',st);text.split(' ').forEach(w=>{let c='w';if(w[0]==='*'){c+=' acc';w=w.slice(1);}if(w[0]==='_'){c+=' it';w=w.slice(1);}const s=el('span',c,w);s.style.opacity=0;h.appendChild(s);});parent.appendChild(h);return h;}
 function setWords(h,t,s,stag=.1,dur=1.1,outAt=null,outDur=.7,mode='rise'){const ws=h.querySelectorAll('.w');ws.forEach((w,i)=>{const p=P(t,s+i*stag,dur,E.quint);let q=0;if(outAt!=null)q=P(t,outAt+i*.03,outDur,E.sine);w.style.opacity=p*(1-q);if(mode==='rise'){w.style.transform=`translateY(${L(40,0,p)-q*22}px) skewY(${L(3,0,p)}deg)`;w.style.filter=`blur(${(1-p)*8+q*6}px)`;}else if(mode==='mask'){w.style.transform=`translateY(${L(110,0,p)}%) rotate(${L(4,0,p)}deg)`;w.style.filter='none';}else{w.style.transform=`scale(${L(.86,1,p)})`;w.style.filter=`blur(${(1-p)*14}px)`;}});}
 function fade(e,t,s,d=1,outAt=null,outDur=.8){let p=P(t,s,d,E.sine);if(outAt!=null)p*=1-P(t,outAt,outDur,E.sine);e.style.opacity=p;return p;}
+function uniqLamb(){return T200_DIR?tsrc('lamb'):src('lamb','gt');}
 function imgBox(id,k,st){const b=el('div','img','',st);b.appendChild(el('img'));b.querySelector('img').src=src(id,k);b.appendChild(el('div','nz'));return b;}
 function materialize(box,t,s,d){const p=P(t,s,d,E.sine);const img=box.querySelector('img');const nz=box.querySelector('.nz');img.style.filter=`blur(${(1-p)*36}px) saturate(${.05+.95*p}) contrast(${.8+.2*p})`;img.style.transform=`scale(${1.2-.2*p})`;nz.style.opacity=(1-p)*.9;}
 function draw(path,t,s,d,e=E.inout){const len=path.getTotalLength();path.style.strokeDasharray=len;path.style.strokeDashoffset=len*(1-P(t,s,d,e));}
@@ -100,7 +104,7 @@ function drawCosmos(cv,pts,t,o){const ctx=cv.getContext('2d');const W=cv.width,H
 }
 const PTS=cosmos(4200,11);const LINKS=(()=>{const r=rng(5),L=[];for(let i=0;i<1100;i++){const a=Math.floor(r()*PTS.length);let best=-1,bd=1e9;for(let k=0;k<40;k++){const b=Math.floor(r()*PTS.length);if(b===a)continue;const d=(PTS[a][0]-PTS[b][0])**2+(PTS[a][1]-PTS[b][1])**2+(PTS[a][2]-PTS[b][2])**2;if(d<bd){bd=d;best=b;}}if(best>=0&&bd<.03)L.push([a,best]);}return L;})();
 // ---- tile mosaic helper (small images only, never blown up) ----
-function mosaic(parent,cols,rows,size,gap,x0,y0,seed,kind){const r=rng(seed);const tiles=[];for(let i=0;i<cols*rows;i++){const id=IDS[Math.floor(r()*IDS.length)];const k=kind||(r()<.5?'gt':'gen'+Math.floor(r()*3));const d=el('div','tile','',{left:x0+(i%cols)*(size+gap),top:y0+Math.floor(i/cols)*(size+gap),width:size,height:size,opacity:0});d.appendChild(el('img'));d.querySelector('img').src=src(id,k);parent.appendChild(d);tiles.push({d,r:r(),r2:r()});}return tiles;}
+function mosaic(parent,cols,rows,size,gap,x0,y0,seed,kind){const r=rng(seed);const tiles=[];const uniq=kind==='test'?shuffled(T200,rng(seed+1)):null;for(let i=0;i<cols*rows;i++){const id=uniq?uniq[i%uniq.length]:IDS[Math.floor(r()*IDS.length)];const k=kind||(r()<.5?'gt':'gen'+Math.floor(r()*3));const d=el('div','tile','',{left:x0+(i%cols)*(size+gap),top:y0+Math.floor(i/cols)*(size+gap),width:size,height:size,opacity:0});d.appendChild(el('img'));d.querySelector('img').src=uniq?tsrc(id):src(id,k);parent.appendChild(d);tiles.push({d,id,r:r(),r2:r()});}return tiles;}
 
 // ================= SCENES =================
 let T=0;
@@ -139,11 +143,11 @@ T+=7;
 scene(T,5,r=>{
   const c=el('div','cream');r.appendChild(c);
   const y=el('div','num','1924',{left:120,top:140,fontSize:'400px',color:'#0b0b0f'});c.appendChild(y);
-  const vt=el('div','vt','chapter ii · a century of listening',{right:70,top:160,color:'#0b0b0f'});c.appendChild(vt);
+  const vt=el('div','vt','chapter ii · a century of recordings',{right:70,top:160,color:'#0b0b0f'});c.appendChild(vt);
   const svg=svgEl('svg',{class:'ov'});svg.style.color='#0b0b0f';c.appendChild(svg);
-  const pa=svgEl('path',{d:eegPath(EEG[5]||[],120,1800,840,90)});svg.appendChild(pa);
+  const pa=svgEl('path',{d:eegPath(EEG[5]||[],120,1800,822,46)});svg.appendChild(pa); // kept between the headline and the caption
   const cap=el('div','lab','jena · the first human electroencephalogram · two electrodes · a galvanometer',{left:120,top:960,opacity:0});c.appendChild(cap);
-  const h=words(c,'A doctor _hears the brain for the first time.','ser',{top:600,left:120,right:'auto',width:1700,textAlign:'left',fontSize:'76px'});
+  const h=words(c,'A doctor _records the brain for the first time.','ser',{top:600,left:120,right:'auto',width:1700,textAlign:'left',fontSize:'76px'});
   return t=>{wipe(y,P(t,.05,.8,E.quint),'r');y.style.transform=`translateX(${L(-40,0,P(t,.05,.8,E.quint))}px)`;draw(pa,t,.6,2.8,E.sine);fade(cap,t,1.6,.5);fade(vt,t,.4,.5);setWords(h,t,1.0,.06,.8,null,0,'mask');}
 },{cut:true,flash:true});
 T+=5;
@@ -154,7 +158,7 @@ scene(T,6,r=>{
   const names=(window.EEGCH||[]);const labs=names.slice(0,N).map((n,c)=>{const l=el('div','lab',n,{left:60,top:230+c*84-11,opacity:0});r.appendChild(l);return l;});
   const big=el('div','num','100',{right:120,top:120,fontSize:'520px',opacity:0,color:'transparent',webkitTextStroke:'3px rgba(255,90,60,.95)'});r.appendChild(big);
   const yl=el('div','lab','years',{right:130,top:640,opacity:0,fontSize:'24px'});r.appendChild(yl);
-  const h=words(r,'We listened for a _hundred years.','ser',{top:870,fontSize:'80px'});
+  const h=words(r,'We recorded it for a _hundred years.','ser',{top:870,fontSize:'80px'});
   const h2=words(r,'We could not _see.','ser',{top:330,fontSize:'170px'});
   const flat=svgEl('path',{d:'M120 720 L1800 720'});flat.style.stroke='rgba(244,239,230,.7)';svg.appendChild(flat);
   return t=>{const col=P(t,3.6,.8,E.quint);paths.forEach((pa,i)=>{draw(pa,t,.1+i*.1,1.4,E.sine);pa.style.opacity=1-col;pa.style.transform=`translateY(${(720-(230+i*84))*col}px)`;});labs.forEach((l,i)=>fade(l,t,.3+i*.1,.5,3.6,.4));fade(big,t,.5,.8,3.6,.4);big.style.transform=`translateX(${L(60,0,P(t,.5,1.1,E.quint))}px)`;fade(yl,t,1.0,.5,3.6,.4);setWords(h,t,1.3,.08,.9,3.5,.4);draw(flat,t,3.8,1.0,E.quint);flat.style.opacity=P(t,3.7,.3)*(1-P(t,5.5,.5));setWords(h2,t,4.2,.12,.9,null,0,'mask');}
@@ -162,7 +166,7 @@ scene(T,6,r=>{
 T+=6;
 // S5 ten thousand pictures — mosaic (23–29)
 scene(T,6,r=>{
-  const tiles=mosaic(r,16,8,104,8,32,38,21,'gt');
+  const tiles=mosaic(r,16,8,104,8,32,38,21,'test');
   r.appendChild(el('div','','',{position:'absolute',left:0,right:0,bottom:0,height:460,background:'linear-gradient(to top,rgba(7,7,9,.96),rgba(7,7,9,0))'}));
   const cnt=el('div','num','0',{left:90,top:560,fontSize:'250px',opacity:0});r.appendChild(cnt);
   const lab=el('div','lab','pictures a day · every one written in electricity',{left:100,top:830,opacity:0});r.appendChild(lab);
@@ -190,7 +194,7 @@ T+=8;
 // S7 pairs montage (37–45)
 const PAIRS=[['goose','a goose'],['cheetah','a cheetah'],['pie','a pie'],['coconut','a coconut'],['antelope','an antelope'],['orange','oranges']];
 scene(T,8,r=>{
-  const bg=mosaic(r,20,10,88,8,32,40,77);bg.forEach(tl=>{tl.d.style.opacity=0;tl.d.style.filter='brightness(.35) saturate(.6)';});
+  const bg=mosaic(r,20,10,88,8,32,40,77,'test');bg.forEach(tl=>{tl.d.style.opacity=0;tl.d.style.filter='brightness(.35) saturate(.6)';});
   r.appendChild(el('div','','',{position:'absolute',inset:0,background:'radial-gradient(60% 60% at 50% 50%,rgba(7,7,9,.2),rgba(7,7,9,.85))'}));
   const per=1.3;const items=PAIRS.map(([id,name],i)=>{const g=imgBox(id,'gt',{left:420,top:200,width:520,height:520,opacity:0});const d=imgBox(id,'gen0',{left:980,top:200,width:520,height:520,opacity:0});r.appendChild(g);r.appendChild(d);const n=words(r,name,'ser',{top:790,fontSize:'88px'});const idx=el('div','lab',`${String(i+1).padStart(2,'0')} / ${String(PAIRS.length).padStart(2,'0')}`,{left:420,top:160,opacity:0});r.appendChild(idx);return{g,d,n,idx,s:i*per};});
   const ls=el('div','lab','seen',{left:420,top:740,opacity:.9});const ld=el('div','lab','<b>decoded</b> from eeg',{left:980,top:740,opacity:.9});r.appendChild(ls);r.appendChild(ld);
@@ -201,8 +205,8 @@ scene(T,8,r=>{
 T+=8;
 // S8 one in two hundred (45–52)
 scene(T,7,r=>{
-  const cols=20,rows=10,sz=58,gap=6;const x0=960-(cols*(sz+gap)-gap)/2,y0=120;const tiles=mosaic(r,cols,rows,sz,gap,x0,y0,99,'gt');
-  const target=tiles[Math.floor(rows/2)*cols+Math.floor(cols/2)+3];target.d.querySelector('img').src=src('lamb','gt');
+  const cols=20,rows=10,sz=58,gap=6;const x0=960-(cols*(sz+gap)-gap)/2,y0=120;const tiles=mosaic(r,cols,rows,sz,gap,x0,y0,99,'test'); // exactly the 200 candidates of the test set
+  const target=tiles[Math.floor(rows/2)*cols+Math.floor(cols/2)+3];const other=tiles.find(x=>x.id==='lamb');if(other&&other!==target){other.d.querySelector('img').src=target.d.querySelector('img').src;other.id=target.id;}target.id='lamb';target.d.querySelector('img').src=uniqLamb();
   const hud=callout(r,parseFloat(target.d.style.left)-10,parseFloat(target.d.style.top)-10,sz+20,sz+20,'<b>found</b>','right');
   const dec=imgBox('lamb','gen0',{left:120,top:140,width:0,height:0,opacity:0});r.appendChild(dec);
   const num=el('div','num','0',{left:0,right:0,top:730,textAlign:'center',fontSize:'190px',opacity:0});r.appendChild(num);
@@ -313,7 +317,7 @@ scene(T,6,r=>{
 },{cut:true,flash:true});
 T+=6;
 window.TOTAL=T;
-const CH=[[0,'i','a universe'],[12,'ii','a century of listening'],[23,'iii','the picture'],[45,'iv','what it can do'],[52,'v','one world, many eyes'],[71,'vi','a stranger, and a bird'],[85,'vii','what it is for'],[97,'','']];
+const CH=[[0,'i','a universe'],[12,'ii','a century of recordings'],[23,'iii','the picture'],[45,'iv','what it can do'],[52,'v','one world, many eyes'],[71,'vi','a stranger, and a bird'],[85,'vii','what it is for'],[97,'','']];
 const LIGHT=[[12,17],[85,92],[97,103]];
 window.seek=function(t){
   const l1=document.getElementById('l1'),l2=document.getElementById('l2');l1.style.transform=`translate(${-500+Math.sin(t*.05)*220}px,${-400+Math.cos(t*.04)*160}px)`;l2.style.transform=`translate(${1000+Math.sin(t*.045+2)*240}px,${300+Math.cos(t*.06+1)*160}px)`;

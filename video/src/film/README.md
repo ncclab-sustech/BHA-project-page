@@ -15,6 +15,18 @@ come from the narration timeline (`../timeline.json`, `../audio/tts_manifest.jso
 
 # Brand film (`brand4.html`, current)
 
+Revision of 2026-11-26 (same 103 s timeline and cue, so the published audio track is reused):
+every background mosaic now draws from the 200 THINGS-EEG2 test images in `assets/test200`
+without repeats (128 distinct pictures in the ten-thousand-pictures beat, all 200 behind the
+pairs montage, and exactly the 200 candidates in "one in two hundred", with the lamb once);
+chapter II reads "a century of recordings" ("A doctor records the brain for the first time",
+"We recorded it for a hundred years") because the task is visual, not auditory; the 1924 trace
+no longer crosses the headline and the caption.
+
+    BHA_REPO=<site root> node record2.mjs brand4.html all frames_brand4
+    ffmpeg -framerate 30 -i frames_brand4/f%05d.jpg -i <previous brand.mp4> -map 0:v -map 1:a \
+      -c:v libx264 -crf 23 -pix_fmt yuv420p -c:a copy -shortest -movflags +faststart brand.mp4
+
 The published `video/brand.mp4` is the 103-second fourth cut. Changes against the third cut: a
 new 8-second chapter at 52 s, "one world, many eyes" (one photograph at the centre, five views
 of it: the brain's own reading and the four teachers, under the platonic representation
