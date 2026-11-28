@@ -24,13 +24,6 @@
   var REC = [["PixCorr", 0.277, 0.195, 0.35], ["SSIM", 0.454, 0.336, 0.55], ["CLIP", 0.830, 0.808, 1.0]];
 
   var SUBS = {};
-  function src(id, kind) {
-    return "assets/showcase/" + id + "_" + kind + ".jpg";
-  }
-  // 288 px copies for the picker and the pair carousel (the seen image and one decode per picture)
-  function thumb(id, kind) {
-    return "assets/showcase/t/" + id + "_" + kind + ".jpg";
-  }
   function pretty(id) {
     return id.replace(/_/g, " ");
   }
@@ -126,25 +119,53 @@
     });
   });
 
-  /* ---------- manifest ---------- */
-  var manifestReady = fetch("assets/showcase/manifest.json").then(function (r) {
-    return r.json();
-  }).then(function (m) {
-    if (Array.isArray(m) && m.length && typeof m[0] === "object") {
-      SHOW = m.map(function (x) {
-        SUBS[x.id] = x.sub;
-        return x.id;
+  /* ---------- manifest: the three recordings of the decoder ---------- */
+  // eeg = THINGS-EEG2 (scalp), meg = THINGS-MEG, nsd = Natural Scenes Dataset (fMRI), tvsd = macaque multi-unit activity
+  var MODS = {
+    eeg: { dir: "assets/showcase/", sig: "assets/demo/eeg/", items: SHOW, draws: 3, palette: "blue", shape: [63, 250], time: { sfreq: 250, tmin: -0.2 } },
+    meg: { dir: "assets/demo/meg/", sig: "assets/demo/meg/", items: [], draws: 3, palette: "violet" },
+    nsd: { dir: "assets/demo/nsd/", sig: "assets/demo/nsd/", items: [], draws: 1 },
+    tvsd: { dir: "assets/demo/tvsd/", sig: "assets/demo/tvsd/", items: [], draws: 3, palette: "green" }
+  };
+  var MOD_ORDER = ["eeg", "meg", "nsd", "tvsd"];
+  function msrc(mod, id, kind) {
+    return MODS[mod].dir + id + "_" + kind + ".jpg";
+  }
+  // 288 px copies for the picker and the pair carousel (the seen image and one decode per picture)
+  function mthumb(mod, id, kind) {
+    return MODS[mod].dir + "t/" + id + "_" + kind + ".jpg";
+  }
+  function getJSON(url) {
+    return fetch(url).then(function (r) {
+      if (!r.ok) throw new Error(url);
+      return r.json();
+    });
+  }
+  function meta(mod) {
+    return getJSON(MODS[mod].sig + "meta.json").then(function (m) {
+      Object.keys(m).forEach(function (k) {
+        MODS[mod][k] = m[k];
       });
-    }
-  }).catch(function () {});
+    }).catch(function () {});
+  }
+  var manifestReady = Promise.all([
+    getJSON("assets/showcase/manifest.json").then(function (m) {
+      if (Array.isArray(m) && m.length && typeof m[0] === "object") {
+        SHOW = m.map(function (x) {
+          SUBS[x.id] = x.sub;
+          return x.id;
+        });
+        MODS.eeg.items = SHOW;
+      }
+    }).catch(function () {}),
+    meta("eeg"), meta("meg"), meta("nsd"), meta("tvsd")
+  ]);
 
-  /* ---------- EEG data ---------- */
-  var eeg = null; // {channels, trials:[{avg:[[...]]}]}
+  /* ---------- EEG for the "Record" illustration ---------- */
   var eegNorm = [];
   fetch("assets/eeg_sub08.json").then(function (r) {
     return r.json();
   }).then(function (d) {
-    eeg = d;
     eegNorm = d.trials.map(function (tr) {
       return tr.avg.map(function (ch) {
         var m = 0;
@@ -156,26 +177,26 @@
       });
     });
     startRecordArt();
-    manifestReady.then(function () {
-      demoRun(0, 0, true);
-    });
-  }).catch(function () {
-    manifestReady.then(function () {
-      demoRun(0, 0, true);
-    });
-  });
+  }).catch(function () {});
 
   /* ---------- live decoder demo ---------- */
+  var demoEl = document.getElementById("demo");
   var seenImg = document.getElementById("demo-seen");
   var outCv = document.getElementById("demo-out");
-  var eegCv = document.getElementById("demo-eeg");
+  var sigCv = document.getElementById("demo-sig");
+  var sigFrame = document.getElementById("demo-sigframe");
+  var sigCap = document.getElementById("demo-sigcap");
+  var loEl = document.getElementById("demo-lo");
   var msEl = document.getElementById("demo-ms");
   var barEl = document.getElementById("demo-bar");
   var nameEl = document.getElementById("demo-name");
   var subEl = document.getElementById("demo-sub");
   var drawsEl = document.getElementById("demo-draws");
   var pickerEl = document.getElementById("demo-picker");
-  var demoIdx = 0, demoGen = 0, demoTimer = null, lastUser = 0, animToken = 0;
+  var demoMod = "eeg", demoIdx = 0, demoGen = 0, demoTimer = null, lastUser = 0, animToken = 0, autoRuns = 0;
+  var idxOf = { eeg: 0, meg: 0, nsd: 0, tvsd: 0 };
+  var sigNow = { mod: "eeg", sig: null, fraction: 0 };
+  var zoomEl = null, zoomCv = null;
 
   var noiseCvs = [];
   (function makeNoise() {
@@ -197,65 +218,318 @@
     }
   })();
 
+  function subText(mod, id) {
+    if (mod === "eeg") return t("dec.part") + " " + subOf(id);
+    if (mod === "nsd" || mod === "meg") return t("dec.part") + " " + MODS[mod].subject;
+    return t("dec.monkey") + " " + MODS.tvsd.subject;
+  }
+
+  function setText(id, key) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.setAttribute("data-i18n", key);
+    el.textContent = t(key);
+  }
+
   function buildPicker() {
     if (!pickerEl) return;
     pickerEl.innerHTML = "";
-    SHOW.forEach(function (id, i) {
+    MODS[demoMod].items.forEach(function (id, i) {
       var b = document.createElement("button");
       b.type = "button";
-      b.className = "pick" + (i === 0 ? " is-active" : "");
-      b.innerHTML = '<img src="' + thumb(id, "gt") + '" alt="' + pretty(id) + '" loading="lazy" width="64" height="64">';
+      b.className = "pick" + (i === demoIdx ? " is-active" : "");
+      b.innerHTML = '<img src="' + mthumb(demoMod, id, "gt") + '" alt="' + pretty(id) + '" loading="lazy" width="56" height="56">';
       b.addEventListener("click", function () {
         lastUser = Date.now();
         demoRun(i, 0, false);
       });
       pickerEl.appendChild(b);
     });
+    pickerEl.scrollLeft = 0;
   }
 
-  function drawEEG(fraction, trialIdx) {
-    if (!eegCv) return;
-    var ctx = eegCv.getContext("2d");
-    // the canvas follows its box (a square on desktop, a strip on phones) so traces are never stretched or cropped
-    var bw = eegCv.clientWidth, bh = eegCv.clientHeight;
+  /* --- the recording, drawn as it is usually shown for its kind --- */
+  var PALETTES = {
+    blue: { light: [198, 219, 239], dark: [8, 69, 148], bold: ["#6baed6", "#2171b5", "#08306b"] },
+    violet: { light: [218, 218, 235], dark: [84, 39, 143], bold: ["#9e9ac8", "#6a51a3", "#3f007d"] },
+    green: { light: [199, 233, 192], dark: [0, 109, 44], bold: ["#74c476", "#238b45", "#00441b"] }
+  };
+  var INK = "#0b1020", MUTED = "#5f6684";
+
+  function fit(cv) {
+    var bw = cv.clientWidth, bh = cv.clientHeight;
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
     if (bw && bh) {
-      var k = 640 / bw, cw = 640, chh = Math.round(bh * k);
-      if (eegCv.width !== cw || eegCv.height !== chh) { eegCv.width = cw; eegCv.height = chh; }
+      var w = Math.round(bw * dpr), h = Math.round(bh * dpr);
+      if (cv.width !== w || cv.height !== h) {
+        cv.width = w;
+        cv.height = h;
+      }
+      // a wide panel is drawn with larger type and lines
+      return dpr * Math.max(1, Math.min(2, bw / 620));
     }
-    var W = eegCv.width, H = eegCv.height;
+    return dpr;
+  }
+
+  function niceStep(span) {
+    var steps = [10, 20, 25, 50, 100, 200, 250, 500];
+    for (var k = 0; k < steps.length; k++) if (span / steps[k] <= 6) return steps[k];
+    return 1000;
+  }
+
+  // Time courses of one test image: one thin line per EEG channel or recording site, the area
+  // means in bold, a dashed line where the image appears. `fraction` of the time axis is drawn.
+  function drawTraces(cv, data, M, fraction) {
+    var S = fit(cv), ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
     ctx.clearRect(0, 0, W, H);
-    var all = eegNorm.length ? eegNorm[trialIdx % eegNorm.length] : null;
-    var strip = W / H > 2;
-    var chans = all && strip ? all.slice(all.length - 3) : all;
-    var n = chans ? chans.length : 8;
-    var rowH = H / (n + 1);
-    for (var c = 0; c < n; c++) {
-      var base = rowH * (c + 1);
+    var means = M.means || [], steps = M.shape[1], channels = M.shape[0] - means.length;
+    var pal = PALETTES[M.palette];
+    var left = 14 * S, right = W - 14 * S, top = 16 * S, bottom = H - 28 * S;
+    var first = M.time.tmin * 1000, dt = 1000 / M.time.sfreq, last = first + (steps - 1) * dt;
+    function x(ms) {
+      return left + ((ms - first) / (last - first)) * (right - left);
+    }
+    var lo = Infinity, hi = -Infinity, p, c, s, m;
+    for (p = 0; p < channels * steps; p++) {
+      if (data[p] < lo) lo = data[p];
+      if (data[p] > hi) hi = data[p];
+    }
+    if (hi === lo) hi = lo + 1;
+    function y(v) {
+      return bottom - ((v - lo) / (hi - lo)) * (bottom - top);
+    }
+    function path(row) {
       ctx.beginPath();
-      var L = chans ? chans[c].length : 250;
-      var upto = Math.floor(L * fraction);
-      for (var i = 0; i < upto; i++) {
-        var v = chans ? chans[c][i] : Math.sin(i / 9 + c) * 0.8;
-        var x = (i / (L - 1)) * (W - 48) + 24;
-        var y = base - v * rowH * 0.42;
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+      for (s = 0; s < steps; s++) {
+        if (s) ctx.lineTo(x(first + s * dt), y(data[row * steps + s]));
+        else ctx.moveTo(x(first + s * dt), y(data[row * steps + s]));
       }
-      var hot = c >= n - 3;
-      ctx.lineWidth = strip ? 2.4 : hot ? 3 : 2;
-      ctx.lineJoin = "round";
-      ctx.strokeStyle = hot ? "rgba(159,208,255,0.95)" : "rgba(255,255,255,0.35)";
       ctx.stroke();
-      if (upto > 0 && fraction < 1) {
-        var lx = ((upto - 1) / (L - 1)) * (W - 48) + 24;
-        ctx.fillStyle = hot ? "#9fd0ff" : "rgba(255,255,255,0.6)";
-        ctx.beginPath();
-        ctx.arc(lx, base - (chans ? chans[c][upto - 1] : 0) * rowH * 0.42, 4.4, 0, Math.PI * 2);
-        ctx.fill();
+    }
+    ctx.font = 10 * S + 'px "JetBrains Mono", ui-monospace, Menlo, monospace';
+    if (M.window) {
+      // the samples the model reads, named along the foot of the band where it is wide enough
+      var w0 = x(M.window[0] * 1000), w1 = x(M.window[1] * 1000), note = t("dec.window");
+      ctx.fillStyle = "rgba(11, 16, 32, 0.05)";
+      ctx.fillRect(w0, top, w1 - w0, bottom - top);
+      if (ctx.measureText(note).width + 10 * S < w1 - w0) {
+        ctx.fillStyle = MUTED;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "bottom";
+        ctx.fillText(note, (w0 + w1) / 2, bottom - 4 * S);
       }
     }
-    if (msEl) msEl.textContent = Math.round(fraction * 1000) + " ms";
-    if (barEl) barEl.style.width = (fraction * 100).toFixed(1) + "%";
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, fraction >= 1 ? W : left + fraction * (right - left), H);
+    ctx.clip();
+    ctx.lineJoin = "round";
+    ctx.lineWidth = (channels > 100 ? 0.8 : 1) * S;
+    ctx.globalAlpha = Math.max(0.2, Math.min(0.75, 48 / channels));
+    for (c = 0; c < channels; c++) {
+      var f = channels > 1 ? c / (channels - 1) : 1;
+      ctx.strokeStyle = "rgb(" + pal.light.map(function (l, k) {
+        return Math.round(l + f * (pal.dark[k] - l));
+      }).join(",") + ")";
+      path(c);
+    }
+    ctx.globalAlpha = 1;
+    for (m = 0; m < means.length; m++) {
+      ctx.lineWidth = 4.6 * S;
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+      path(channels + m);
+      ctx.lineWidth = 2.3 * S;
+      ctx.strokeStyle = pal.bold[m % pal.bold.length];
+      path(channels + m);
+    }
+    ctx.restore();
+    // key of the bold lines, in the corner before the image appears
+    ctx.font = "600 " + 11 * S + "px Inter, system-ui, sans-serif";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    for (m = 0; m < means.length; m++) {
+      var ky = top + (6 + m * 15) * S;
+      ctx.strokeStyle = pal.bold[m % pal.bold.length];
+      ctx.lineWidth = 2.6 * S;
+      ctx.beginPath();
+      ctx.moveTo(left + 2 * S, ky);
+      ctx.lineTo(left + 18 * S, ky);
+      ctx.stroke();
+      ctx.fillStyle = INK;
+      ctx.fillText(means[m], left + 23 * S, ky);
+    }
+    // image onset
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.3 * S;
+    ctx.setLineDash([5 * S, 4 * S]);
+    ctx.beginPath();
+    ctx.moveTo(x(0), top - 6 * S);
+    ctx.lineTo(x(0), bottom);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.font = 10 * S + 'px "JetBrains Mono", ui-monospace, Menlo, monospace';
+    ctx.fillStyle = MUTED;
+    ctx.textBaseline = "top";
+    ctx.fillText(t("dec.onset"), x(0) + 5 * S, top - 8 * S);
+    // time axis
+    ctx.strokeStyle = "rgba(11, 16, 32, 0.28)";
+    ctx.lineWidth = S;
+    ctx.beginPath();
+    ctx.moveTo(left, bottom + 2 * S);
+    ctx.lineTo(right, bottom + 2 * S);
+    ctx.stroke();
+    var step = niceStep(last - first);
+    for (var tick = Math.ceil(first / step) * step; tick <= last + 1e-6; tick += step) {
+      ctx.beginPath();
+      ctx.moveTo(x(tick), bottom + 2 * S);
+      ctx.lineTo(x(tick), bottom + 6 * S);
+      ctx.stroke();
+      if (right - x(tick) < 34 * S) continue;                    // room for the unit at the end of the axis
+      ctx.textAlign = x(tick) - left < 12 * S ? "left" : "center";
+      ctx.fillText(String(tick), x(tick), bottom + 10 * S);
+    }
+    ctx.textAlign = "right";
+    ctx.fillText("ms", right, bottom + 10 * S);
+  }
+
+  // Flat map of visual cortex: the response of every voxel in colour over the folding pattern,
+  // the visual areas outlined and named. Larger areas are named first; a name that would cover
+  // another is moved up or down, or left out.
+  function drawFlat(cv, sig, M, fraction) {
+    var S = fit(cv), ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
+    ctx.clearRect(0, 0, W, H);
+    var k = Math.min(W / M.map.w, H / M.map.h);
+    var dw = M.map.w * k, dh = M.map.h * k, ox = (W - dw) / 2, oy = (H - dh) / 2;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(sig.under, ox, oy, dw, dh);
+    ctx.globalAlpha = 1 - Math.pow(1 - fraction, 2);
+    ctx.drawImage(sig.map, ox, oy, dw, dh);
+    ctx.globalAlpha = 1;
+    var size = Math.max(10.5 * S, Math.min(15 * S, 0.03 * dw));
+    ctx.font = "700 " + size + "px Inter, system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.lineJoin = "round";
+    var placed = [];
+    M.labels.filter(function (l) {
+      return l.r >= 5;
+    }).sort(function (a, b) {
+      return b.r - a.r;
+    }).forEach(function (label) {
+      var w = ctx.measureText(label.n).width + 3 * S, h = size * 0.95;
+      var x = Math.min(Math.max(ox + label.x * k, ox + w / 2), ox + dw - w / 2);
+      var shifts = [0, -0.8, 0.8, -1.5, 1.5];
+      for (var q = 0; q < shifts.length; q++) {
+        var y = oy + label.y * k + shifts[q] * h;
+        var box = [x - w / 2, y - h / 2, x + w / 2, y + h / 2];
+        if (placed.some(function (b) {
+          return box[0] < b[2] && b[0] < box[2] && box[1] < b[3] && b[1] < box[3];
+        })) continue;
+        placed.push(box);
+        ctx.lineWidth = size * 0.24;
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.92)";
+        ctx.strokeText(label.n, x, y);
+        ctx.fillStyle = "#111";
+        ctx.fillText(label.n, x, y);
+        break;
+      }
+    });
+  }
+
+  function paintOn(cv, fraction) {
+    var M = MODS[sigNow.mod];
+    if (!sigNow.sig) {
+      fit(cv);
+      cv.getContext("2d").clearRect(0, 0, cv.width, cv.height);
+    } else if (sigNow.mod === "nsd") drawFlat(cv, sigNow.sig, M, fraction);
+    else drawTraces(cv, sigNow.sig.data, M, fraction);
+  }
+
+  function paintSig() {
+    if (!sigCv) return;
+    var M = MODS[sigNow.mod], f = sigNow.fraction;
+    paintOn(sigCv, f);
+    if (zoomEl && zoomEl.classList.contains("is-open")) paintOn(zoomCv, 1);
+    var flat = sigNow.mod === "nsd";
+    sigCap.classList.toggle("is-ramp", flat);
+    if (flat) {
+      loEl.textContent = t("dec.weak");
+      msEl.textContent = t("dec.strong");
+    } else {
+      loEl.textContent = "";
+      var first = M.time.tmin * 1000, span = (M.shape[1] - 1) * 1000 / M.time.sfreq;
+      msEl.textContent = Math.round(first + f * span) + " ms";
+      barEl.style.width = (f * 100).toFixed(1) + "%";
+    }
+  }
+
+  var sigCache = {};
+  function loadImage(url) {
+    return new Promise(function (resolve, reject) {
+      var im = new Image();
+      im.onload = function () {
+        resolve(im);
+      };
+      im.onerror = function () {
+        reject(new Error(url));
+      };
+      im.src = url;
+    });
+  }
+  function loadSig(mod, id) {
+    var key = mod + "/" + id, M = MODS[mod];
+    if (!sigCache[key]) {
+      sigCache[key] = mod === "nsd"
+        ? Promise.all([loadImage(M.sig + "under.webp"), loadImage(M.sig + id + "_map.webp")]).then(function (a) {
+          return { under: a[0], map: a[1] };
+        })
+        : fetch(M.sig + id + ".bin").then(function (r) {
+          if (!r.ok) throw new Error(key);
+          return r.arrayBuffer();
+        }).then(function (b) {
+          return { data: new Int8Array(b) };
+        });
+      sigCache[key].catch(function () {
+        delete sigCache[key];
+      });
+    }
+    return sigCache[key];
+  }
+
+  // the recording at full size: click the panel, click again or press Escape to close
+  function setZoom(open) {
+    if (!zoomEl) {
+      if (!open) return;
+      zoomEl = document.createElement("div");
+      zoomEl.className = "sigzoom";
+      zoomCv = document.createElement("canvas");
+      zoomEl.appendChild(zoomCv);
+      zoomEl.addEventListener("click", function () {
+        setZoom(false);
+      });
+      document.body.appendChild(zoomEl);
+    }
+    zoomEl.classList.toggle("is-open", open);
+    lastUser = Date.now();
+    if (open) paintSig();
+  }
+  if (sigFrame) {
+    sigFrame.addEventListener("click", function () {
+      setZoom(true);
+    });
+    sigFrame.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        setZoom(true);
+      }
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") setZoom(false);
+    });
+    if ("ResizeObserver" in window) new ResizeObserver(paintSig).observe(sigFrame);
+    window.addEventListener("resize", function () {
+      if (zoomEl && zoomEl.classList.contains("is-open")) paintSig();
+    });
   }
 
   function materialize(img, token, done) {
@@ -290,51 +564,44 @@
 
   function demoRun(i, gen, auto) {
     if (!seenImg) return;
-    demoIdx = i;
+    var mod = demoMod, M = MODS[mod], id = M.items[i];
+    if (!id) return;
+    demoIdx = idxOf[mod] = i;
     demoGen = gen;
-    var id = SHOW[i];
     var token = ++animToken;
-    seenImg.src = src(id, "gt");
+    seenImg.src = msrc(mod, id, "gt");
+    seenImg.alt = pretty(id);
     nameEl.textContent = pretty(id);
-    if (subEl) subEl.textContent = t("dec.part") + " " + subOf(id);
+    if (subEl) subEl.textContent = subText(mod, id);
     pickerEl.querySelectorAll(".pick").forEach(function (p, k) {
       p.classList.toggle("is-active", k === i);
     });
     if (!auto) {
       var active = pickerEl.children[i];
-      if (active && active.scrollIntoView) active.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+      if (active) pickerEl.scrollTo({ left: active.offsetLeft - (pickerEl.clientWidth - active.offsetWidth) / 2, behavior: "smooth" });
     }
     drawsEl.innerHTML = "";
-    [0, 1, 2].forEach(function (g) {
+    for (var g = 0; g < M.draws && M.draws > 1; g++) (function (g) {
       var b = document.createElement("button");
       b.type = "button";
       b.className = "draw" + (g === gen ? " is-active" : "");
-      b.innerHTML = '<img src="' + src(id, "gen" + g) + '" alt="decode ' + (g + 1) + '" width="160" height="160">';
+      b.innerHTML = '<img src="' + msrc(mod, id, "gen" + g) + '" alt="decode ' + (g + 1) + '" width="160" height="160">';
       b.addEventListener("click", function () {
         lastUser = Date.now();
         demoRun(i, g, false);
       });
       drawsEl.appendChild(b);
-    });
+    })(g);
     var out = new Image();
-    out.src = src(id, "gen" + gen);
-    // phase 1: EEG sweep
-    var start = null;
-    var sweep = reduced ? 1 : 1100;
-    function sweepFrame(ts) {
+    out.src = msrc(mod, id, "gen" + gen);
+    function reveal() {
       if (token !== animToken) return;
-      if (!start) start = ts;
-      var p = Math.min(1, (ts - start) / sweep);
-      drawEEG(p, i);
-      if (p < 1) requestAnimationFrame(sweepFrame);
-      else {
-        if (out.complete) materialize(out, token);
-        else out.onload = function () {
-          materialize(out, token);
-        };
-      }
+      if (out.complete && out.naturalWidth) materialize(out, token);
+      else out.onload = function () {
+        materialize(out, token);
+      };
     }
-    // clear output to noise immediately
+    // the output is noise until the recording has been read
     if (outCv) {
       var ctx = outCv.getContext("2d");
       ctx.save();
@@ -342,41 +609,110 @@
       ctx.drawImage(noiseCvs[0], 0, 0, 16, 16, 0, 0, outCv.width, outCv.height);
       ctx.restore();
     }
-    requestAnimationFrame(sweepFrame);
+    sigNow = { mod: mod, sig: null, fraction: 0 };
+    paintSig();
+    loadSig(mod, id).then(function (sig) {
+      if (token !== animToken) return;
+      sigNow.sig = sig;
+      var start = null, sweep = reduced ? 1 : 1100;
+      function sweepFrame(ts) {
+        if (token !== animToken) return;
+        if (!start) start = ts;
+        sigNow.fraction = Math.min(1, (ts - start) / sweep);
+        paintSig();
+        if (sigNow.fraction < 1) requestAnimationFrame(sweepFrame);
+        else reveal();
+      }
+      requestAnimationFrame(sweepFrame);
+    }, reveal);
     scheduleAuto();
   }
 
+  function setMod(mod, auto) {
+    if (!MODS[mod] || !MODS[mod].items.length) return;
+    demoMod = mod;
+    if (demoEl) demoEl.setAttribute("data-mod", mod);
+    document.querySelectorAll(".mod").forEach(function (b) {
+      var on = b.getAttribute("data-mod") === mod;
+      b.classList.toggle("is-active", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    setText("demo-fact", "dec.fact." + mod);
+    setText("demo-seenlbl", mod === "tvsd" ? "dec.seen.tvsd" : "dec.seen");
+    setText("demo-siglbl", "dec.sig." + mod);
+    setText("demo-foot", "dec.foot." + mod);
+    setText("demo-drawlbl", MODS[mod].draws > 1 ? "dec.draws" : "dec.draw1");
+    demoIdx = idxOf[mod];
+    buildPicker();
+    demoRun(demoIdx, 0, auto);
+  }
+  document.querySelectorAll(".mod").forEach(function (b) {
+    b.addEventListener("click", function () {
+      lastUser = Date.now();
+      setMod(b.getAttribute("data-mod"), false);
+    });
+  });
+  // links elsewhere on the page that open the decoder on one recording
+  document.querySelectorAll("[data-open-mod]").forEach(function (a) {
+    a.addEventListener("click", function () {
+      lastUser = Date.now();
+      setMod(a.getAttribute("data-open-mod"), false);
+    });
+  });
+
+  // left alone, the decoder moves to the next picture, and after three pictures to the next recording
   function scheduleAuto() {
     if (reduced) return;
     clearTimeout(demoTimer);
     demoTimer = setTimeout(function () {
-      if (Date.now() - lastUser < 14000) {
+      var zoomed = zoomEl && zoomEl.classList.contains("is-open");
+      var rect = demoEl.getBoundingClientRect();
+      var visible = rect.bottom > 0 && rect.top < window.innerHeight;
+      if (zoomed || !visible || Date.now() - lastUser < 14000) {
         scheduleAuto();
         return;
       }
-      var rect = document.getElementById("demo").getBoundingClientRect();
-      var visible = rect.bottom > 0 && rect.top < window.innerHeight;
-      if (visible) demoRun((demoIdx + 1) % SHOW.length, (demoGen + 1) % 3, true);
-      else scheduleAuto();
+      autoRuns++;
+      var ready = MOD_ORDER.filter(function (m) {
+        return MODS[m].items.length;
+      });
+      if (autoRuns % 3 === 0 && ready.length > 1) {
+        idxOf[demoMod] = (demoIdx + 1) % MODS[demoMod].items.length;
+        setMod(ready[(ready.indexOf(demoMod) + 1) % ready.length], true);
+      } else demoRun((demoIdx + 1) % MODS[demoMod].items.length, (demoGen + 1) % MODS[demoMod].draws, true);
     }, 6500);
   }
 
-  /* ---------- wall ---------- */
-  function buildWall(rowEl, ids) {
+  /* ---------- wall: pairs of all four recordings in one row ---------- */
+  function buildWall() {
+    var rowEl = document.getElementById("wall-a");
     if (!rowEl) return;
+    var queue = {}, left = 0;
+    MOD_ORDER.forEach(function (m) {
+      queue[m] = MODS[m].items.slice();
+      left += queue[m].length;
+    });
+    var order = ["eeg", "meg", "eeg", "nsd", "eeg", "tvsd"], pairs = [], k = 0;
+    while (pairs.length < left) {
+      var mod = order[k++ % order.length];
+      if (queue[mod].length) pairs.push([mod, queue[mod].shift()]);
+    }
     var html = "";
-    ids.forEach(function (id) {
-      html += '<div class="pair"><img src="' + thumb(id, "gt") + '" alt="' + pretty(id) + ', seen" loading="lazy" width="140" height="140"><img src="' + thumb(id, "gen" + (id.length % 3)) + '" alt="' + pretty(id) + ', decoded" loading="lazy" width="140" height="140"><i>' + t("wall.seen") + "</i><i>" + t("wall.dec") + "</i></div>";
+    pairs.forEach(function (pair) {
+      // small copies exist for one decode per picture
+      var mod = pair[0], id = pair[1], decoded = mthumb(mod, id, "gen" + (mod === "eeg" ? id.length % 3 : 0));
+      html += '<div class="pair"><img src="' + mthumb(mod, id, "gt") + '" alt="' + pretty(id) + ', seen" loading="lazy" width="140" height="140"><img src="' + decoded + '" alt="' + pretty(id) + ', decoded" loading="lazy" width="140" height="140"><i>' + t("wall." + mod) + "</i><i>" + t("wall.dec") + "</i></div>";
     });
     rowEl.innerHTML = html + html;
-  }
-  function buildWalls() {
-    buildWall(document.getElementById("wall-a"), SHOW.slice(0, 23));
-    buildWall(document.getElementById("wall-b"), SHOW.slice(23));
+    // the same pace whatever the number of pairs
+    rowEl.style.animationDuration = Math.round(pairs.length * 3.9) + "s";
   }
   manifestReady.then(function () {
-    buildPicker();
-    buildWalls();
+    document.querySelectorAll(".mod").forEach(function (b) {
+      if (!MODS[b.getAttribute("data-mod")].items.length) b.hidden = true;
+    });
+    buildWall();
+    setMod("eeg", true);
   });
 
   /* ---------- record art (real EEG) ---------- */
@@ -699,8 +1035,10 @@
   /* ---------- i18n re-render ---------- */
   if (I18N && I18N.onChange) {
     I18N.onChange(function () {
-      buildWalls();
-      if (subEl && SHOW[demoIdx]) subEl.textContent = t("dec.part") + " " + subOf(SHOW[demoIdx]);
+      buildWall();
+      var shown = MODS[demoMod].items[demoIdx];
+      if (subEl && shown) subEl.textContent = subText(demoMod, shown);
+      paintSig();
       if (barsList && barsList.children.length) renderBars(currentMod);
     });
   }

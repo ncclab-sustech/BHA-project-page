@@ -38,7 +38,7 @@ body.rp { background: #fff; color: #14172a; font-size: 17px; line-height: 1.65; 
 
 /* sections and prose */
 .rp-sec { padding: 3.2rem 0 1rem; counter-increment: sec; }
-.rp-sec > h2, .rp-sec > h3, .rp-sec > p, .rp-sec > ul, .rp-sec > ol, .rp-sec > dl, .rp-sec > .rp-eq, .rp-sec > .rp-details, .rp-sec > .rp-steps, .rp-sec > .rp-callout { max-width: 720px; margin-left: auto; margin-right: auto; padding-left: 1.25rem; padding-right: 1.25rem; }
+.rp-sec > h2, .rp-sec > h3, .rp-sec > p, .rp-sec > ul, .rp-sec > ol, .rp-sec > dl, .rp-sec > .rp-eq, .rp-sec > .rp-details, .rp-sec > .table-wrap, .rp-sec > .rp-steps, .rp-sec > .rp-callout { max-width: 720px; margin-left: auto; margin-right: auto; padding-left: 1.25rem; padding-right: 1.25rem; }
 .rp-sec > h2 { font-family: var(--head); font-weight: 800; font-size: 2rem; letter-spacing: -0.035em; line-height: 1.1; margin-top: 0; margin-bottom: 1.1rem; padding-top: 2rem; border-top: 1px solid var(--line); position: relative; }
 .rp-sec > h2::before { content: counter(sec, decimal-leading-zero); display: block; font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.16em; color: var(--g2); margin-bottom: 0.7rem; }
 .rp-sec > h3 { font-family: var(--head); font-weight: 700; font-size: 1.22rem; letter-spacing: -0.02em; margin-top: 2.2rem; margin-bottom: 0.6rem; }
@@ -88,6 +88,7 @@ body.rp { background: #fff; color: #14172a; font-size: 17px; line-height: 1.65; 
 .rp-details summary { cursor: pointer; font-size: 0.9rem; font-weight: 500; color: var(--g1); padding: 0.5rem 0; list-style: none; }
 .rp-details summary::before { content: "+"; display: inline-block; width: 1.2rem; font-family: var(--mono); color: var(--faint); }
 .rp-details[open] summary::before { content: "–"; }
+.rp-note { font-size: 0.82rem; color: var(--muted); margin: 0.2rem 0 0; }
 .rp-details summary::-webkit-details-marker { display: none; }
 
 /* steps, callout, dl */
