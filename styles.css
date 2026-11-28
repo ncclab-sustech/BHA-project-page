@@ -717,6 +717,10 @@ html[lang^="zh"] .h2 {
   pointer-events: none;
 }
 
+.player.has-started .player__meta {
+  opacity: 0;
+}
+
 .player__meta {
   position: absolute;
   left: 1.4rem;
@@ -1893,6 +1897,13 @@ html[lang^="zh"] .h2 {
   white-space: nowrap;
 }
 
+.bars__note {
+  margin: 0.7rem 0 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
 .bars__legend i {
   display: inline-block;
   width: 18px;
@@ -1904,10 +1915,17 @@ html[lang^="zh"] .h2 {
 
 .recon {
   display: grid;
-  grid-template-columns: 1fr 1.4fr;
-  gap: 2rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr);
+  gap: 2.4rem;
   align-items: center;
-  margin-top: 2rem;
+  margin-top: 2.4rem;
+}
+
+.recon__text .recon__note {
+  margin-top: 0.9rem;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--faint);
 }
 
 .recon__text h3 {
@@ -1948,10 +1966,37 @@ html[lang^="zh"] .h2 {
 }
 
 .mini .bar {
-  grid-template-columns: 40px 1fr 48px;
+  grid-template-columns: 72px minmax(0, 1fr) 44px;
   gap: 0.5rem;
-  padding: 0.22rem 0;
+  padding: 0.16rem 0;
+  font-size: 0.78rem;
+}
+
+.mini .bar__track {
+  height: 12px;
+}
+
+.mini .bar .bar__v {
+  font-weight: 400;
+}
+
+.mini .bar--best .bar__v {
+  font-weight: 700;
+}
+
+.mini__g + .mini__g {
+  margin-top: 0.7rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--line);
+}
+
+.mini__k {
+  display: block;
+  font-family: var(--head);
+  font-weight: 700;
   font-size: 0.8rem;
+  color: var(--ink);
+  margin-bottom: 0.15rem;
 }
 
 .table-wrap {

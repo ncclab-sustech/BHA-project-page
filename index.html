@@ -29,7 +29,7 @@
       href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css?v=13" />
+    <link rel="stylesheet" href="styles.css?v=14" />
   </head>
   <body>
     <nav class="nav" id="nav">
@@ -115,7 +115,7 @@
             <div class="explainer__text">
               <p class="kicker" data-i18n="expl.kicker">The explainer</p>
               <h3 data-i18n="expl.title">Four minutes. One idea.</h3>
-              <p data-i18n="expl.lede">Want the mechanism? A narrated walk-through in English: what we record, why brains and vision models describe one world, what the model learns from four teachers, what comes out, and what is still open.</p>
+              <p data-i18n="expl.lede">Want the mechanism? A narrated walk-through in English: what we record, why brains and vision models describe one world, what the model learns from four teachers, what comes out, and what is still open. It was made before the fMRI and MUA experiments and covers EEG and MEG.</p>
             </div>
             <div class="player player--sm" id="player2">
               <video id="film-video2" class="player__video" preload="none" playsinline controls poster="video/explainer_poster.jpg?v=2">
@@ -231,9 +231,9 @@
                 <span class="step__tag" data-i18n="how.s3tag">Decoded from EEG</span>
               </div>
               <div class="step__head"><span class="step__n">03</span><h3 data-i18n="how.s3t">Generate</h3></div>
-              <p data-i18n="how.s3b">The prediction steers a frozen image generator. Nothing about the generator is retrained, so a better one can be swapped in tomorrow.</p>
+              <p data-i18n="how.s3b">Two small predictors turn the brain model's output into the two inputs a frozen image generator already takes: what the picture shows, and how it is laid out. Nothing in the generator is retrained, so a better one can be swapped in tomorrow.</p>
               <dl class="step__io">
-                <div><dt data-i18n="how.in">In</dt><dd data-i18n="how.s3in">The five descriptions</dd></div>
+                <div><dt data-i18n="how.in">In</dt><dd data-i18n="how.s3in">What the brain model read from the recording</dd></div>
                 <div><dt data-i18n="how.out">Out</dt><dd data-i18n="how.s3out">The picture, reconstructed</dd></div>
               </dl>
             </li>
@@ -386,17 +386,18 @@
             <div class="big reveal"><span class="big__k" data-i18n="big.k.nsd">fMRI · human visual cortex</span><div class="big__v"><span class="count" data-to="92.9" data-dec="1">0</span>%</div><div class="big__l" data-i18n="big.nsd">Top-1 of 300 pictures</div><div class="big__n" data-i18n="big.nsd.n">Natural Scenes Dataset · MindEye2 98.3% · BHA highest on CLIP identification</div><a class="big__go" href="#decoder" data-open-mod="nsd" data-i18n="big.go">See it decoded ↑</a></div>
             <div class="big reveal"><span class="big__k" data-i18n="big.k.tvsd">MUA · macaque V1, V4, IT</span><div class="big__v"><span class="count" data-to="100.0" data-dec="1">0</span>%</div><div class="big__l" data-i18n="big.tvsd">Top-1 of 100 pictures</div><div class="big__n" data-i18n="big.tvsd.n">TVSD, categories never seen in training · previous best 62.8% on the same split</div><a class="big__go" href="#decoder" data-open-mod="tvsd" data-i18n="big.go">See it decoded ↑</a></div>
           </div>
-          <p class="big__same reveal" data-i18n="big.same">Same brain model, same four teachers, same settings in all four. Only the input layer, the part that reads the recording, differs. On fMRI, MindEye2 stays ahead on retrieval and on most image metrics; on MUA, BHA also beats the best published decoder on all eight reconstruction metrics.</p>
+          <p class="big__same reveal" data-i18n="big.same">Same brain model, same four teachers, same training recipe in all four. Only the input layer, the part that reads the recording, differs. On fMRI, MindEye2 stays ahead on retrieval and on most image metrics; on MUA, BHA also beats FuzzyAlign, the published decoder tested on the same split, on all eight reconstruction metrics.</p>
 
           <div class="bars reveal" id="bars">
-            <div class="bars__tabs"><button type="button" class="tab is-active" data-mod="eeg">EEG</button><button type="button" class="tab" data-mod="meg">MEG</button></div>
+            <div class="bars__tabs"><button type="button" class="tab is-active" data-mod="eeg">EEG</button><button type="button" class="tab" data-mod="meg">MEG</button><button type="button" class="tab" data-mod="nsd">fMRI</button><button type="button" class="tab" data-mod="tvsd">MUA</button></div>
             <div class="bars__list" id="bars-list"></div>
           </div>
 
           <div class="recon reveal">
             <div class="recon__text">
-              <h3 data-i18n="rec.title">Sharper pictures, same generator.</h3>
-              <p data-i18n="rec.body">On image reconstruction from EEG, BHA beats the strongest published method on every pixel-level and semantic metric — while leaving the image generator completely untouched.</p>
+              <h3 data-i18n="rec.title">Pictures from a frozen generator.</h3>
+              <p data-i18n="rec.body">BHA never retrains the image generator. On EEG and on MUA its reconstructions still beat the strongest published decoder on pixel-level and semantic metrics. On fMRI, MindEye2 fine-tunes its generator and keeps the lead on the pixel-level metrics, while BHA has the highest CLIP identification.</p>
+              <p class="recon__note" data-i18n="rec.note">FuzzyAlign: the better of its two pipelines on each metric. MEG reconstructions are not evaluated in the paper.</p>
             </div>
             <div class="minis" id="minis"></div>
           </div>
@@ -555,7 +556,7 @@
       </div>
     </footer>
 
-    <script src="i18n.js?v=15"></script>
-    <script src="script.js?v=11" defer></script>
+    <script src="i18n.js?v=16"></script>
+    <script src="script.js?v=12" defer></script>
   </body>
 </html>

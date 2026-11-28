@@ -19,9 +19,16 @@
   ];
   var RET = {
     eeg: [["NICE", 16.1], ["ATM-S", 28.5], ["UBP", 50.9], ["NeuroBridge", 63.2], ["HyFI", 68.2], ["MBP", 75.7], ["LVBP", 80.0], ["DMSA", 82.6], ["BHA", 87.0, 93.9]],
-    meg: [["NICE", 12.8], ["UBP", 26.7], ["NeuroBridge", 32.2], ["MBP", 33.9], ["HyFI", 35.8], ["LVBP", 44.0], ["DMSA", 48.0], ["BHA", 55.6, 68.1]]
+    meg: [["NICE", 12.8], ["UBP", 26.7], ["NeuroBridge", 32.2], ["MBP", 33.9], ["HyFI", 35.8], ["LVBP", 44.0], ["DMSA", 48.0], ["BHA", 55.6, 68.1]],
+    nsd: [["Brain Diffuser", 18.8], ["MindEye", 84.1], ["MindEye2", 98.3], ["BHA", 92.9]],
+    tvsd: [["FuzzyAlign", 62.8], ["Ciferri et al. †", 69.3], ["BHA", 100.0]]
   };
-  var REC = [["PixCorr", 0.277, 0.195, 0.35], ["SSIM", 0.454, 0.336, 0.55], ["CLIP", 0.830, 0.808, 1.0]];
+  // reconstruction: [metric, axis maximum, [recording, BHA, strongest published, its name]]
+  var REC = [
+    ["PixCorr", 0.35, [["EEG", 0.277, 0.195, "MBP"], ["fMRI", 0.239, 0.322, "MindEye2"], ["MUA", 0.268, 0.221, "FuzzyAlign"]]],
+    ["SSIM", 0.55, [["EEG", 0.454, 0.336, "MBP"], ["fMRI", 0.419, 0.431, "MindEye2"], ["MUA", 0.465, 0.424, "FuzzyAlign"]]],
+    ["CLIP", 1.0, [["EEG", 0.830, 0.808, "MBP"], ["fMRI", 0.947, 0.930, "MindEye2"], ["MUA", 0.879, 0.839, "FuzzyAlign"]]]
+  ];
 
   var SUBS = {};
   function pretty(id) {
@@ -111,7 +118,8 @@
       document.querySelectorAll(".player video").forEach(function (v) { if (v !== film) v.pause(); });
       film.play();
     });
-    film.addEventListener("play", function () { player.classList.add("is-playing"); });
+    film.controls = false; // the browser's own bar would sit on the poster labels; it appears once playback starts
+    film.addEventListener("play", function () { player.classList.add("is-playing", "has-started"); film.controls = true; });
     film.addEventListener("pause", function () { if (film.currentTime < film.duration - 0.2) player.classList.remove("is-playing"); });
     film.addEventListener("ended", function () { player.classList.remove("is-playing"); });
     film.addEventListener("loadedmetadata", function () {
@@ -775,7 +783,8 @@
       var ours = r[0] === "BHA";
       var el = document.createElement("div");
       el.className = "bar" + (ours ? " bar--ours" : "");
-      el.innerHTML = '<span class="bar__name">' + r[0] + '</span><span class="bar__track"><span class="bar__fill"></span>' + (ours ? '<span class="bar__ext"></span>' : "") + '</span><span class="bar__v">' + (ours ? r[2] : r[1]).toFixed(1) + "%</span>";
+      var ext2 = ours && r[2] != null;
+      el.innerHTML = '<span class="bar__name">' + r[0] + '</span><span class="bar__track"><span class="bar__fill"></span>' + (ext2 ? '<span class="bar__ext"></span>' : "") + '</span><span class="bar__v">' + (ext2 ? r[2] : r[1]).toFixed(1) + "%</span>";
       barsList.appendChild(el);
       var fill = el.querySelector(".bar__fill"), ext = el.querySelector(".bar__ext");
       requestAnimationFrame(function () {
@@ -787,8 +796,12 @@
     });
     var leg = document.createElement("div");
     leg.className = "bars__legend";
-    leg.innerHTML = '<span><i style="background:#c9cfe3"></i>' + t("bars.prior") + '</span><span><i style="background:linear-gradient(90deg,#2b5cff,#7c3aed)"></i>BHA · ' + t("bars.raw") + '</span><span><i style="background:repeating-linear-gradient(135deg,rgba(124,58,237,.7) 0 3px,transparent 3px 6px)"></i>BHA · CSLS-2</span>';
+    leg.innerHTML = '<span><i style="background:#c9cfe3"></i>' + t("bars.prior") + '</span><span><i style="background:linear-gradient(90deg,#2b5cff,#7c3aed)"></i>BHA · ' + t("bars.raw") + "</span>" + (mod === "eeg" || mod === "meg" ? '<span><i style="background:repeating-linear-gradient(135deg,rgba(124,58,237,.7) 0 3px,transparent 3px 6px)"></i>BHA · CSLS-2</span>' : "");
     barsList.appendChild(leg);
+    var note = document.createElement("p");
+    note.className = "bars__note";
+    note.textContent = t("bars.note." + mod);
+    barsList.appendChild(note);
   }
   document.querySelectorAll(".tab[data-mod]").forEach(function (b) {
     b.addEventListener("click", function () {
@@ -807,7 +820,10 @@
     REC.forEach(function (m) {
       var el = document.createElement("div");
       el.className = "mini";
-      el.innerHTML = '<div class="mini__t">' + m[0] + '</div><div class="bar bar--ours"><span class="bar__name">BHA</span><span class="bar__track"><span class="bar__fill" data-w="' + (m[1] / m[3]) * 100 + '"></span></span><span class="bar__v">' + m[1].toFixed(3) + '</span></div><div class="bar"><span class="bar__name">MBP</span><span class="bar__track"><span class="bar__fill" data-w="' + (m[2] / m[3]) * 100 + '"></span></span><span class="bar__v">' + m[2].toFixed(3) + "</span></div>";
+      el.innerHTML = '<div class="mini__t">' + m[0] + "</div>" + m[2].map(function (g) {
+        var row = function (name, v, ours) { return '<div class="bar' + (ours ? " bar--ours" : "") + (v >= Math.max(g[1], g[2]) ? " bar--best" : "") + '"><span class="bar__name">' + name + '</span><span class="bar__track"><span class="bar__fill" data-w="' + (v / m[1]) * 100 + '"></span></span><span class="bar__v">' + v.toFixed(3) + "</span></div>"; };
+        return '<div class="mini__g"><span class="mini__k">' + g[0] + "</span>" + row("BHA", g[1], true) + row(g[3], g[2], false) + "</div>";
+      }).join("");
       minis.appendChild(el);
     });
   })();
