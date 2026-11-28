@@ -6,14 +6,14 @@
     <title>BHA — See what the brain sees</title>
     <meta
       name="description"
-      content="BHA turns non-invasive brain recordings into pictures. One brain model learns from four vision models at once and sets a new state of the art for EEG and MEG decoding."
+      content="BHA turns brain recordings into pictures. One brain model learns from four vision models at once: a new state of the art for EEG and MEG decoding, and the same recipe reads fMRI and multi-unit activity from inside the cortex."
     />
     <meta name="theme-color" content="#0b1020" />
     <link rel="canonical" href="https://ncclab-sustech.github.io/BHA-project-page/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="BHA" />
     <meta property="og:title" content="BHA — See what the brain sees" />
-    <meta property="og:description" content="Beyond Hierarchical Alignment: Distilling Teacher Diversity for Brain Visual Decoding. Images retrieved and reconstructed from EEG and MEG with one brain model and four vision teachers." />
+    <meta property="og:description" content="Beyond Hierarchical Alignment: Distilling Teacher Diversity for Brain Visual Decoding. Images retrieved and reconstructed from EEG, MEG, fMRI and intracortical multi-unit activity with one brain model and four vision teachers." />
     <meta property="og:url" content="https://ncclab-sustech.github.io/BHA-project-page/" />
     <meta property="og:image" content="https://ncclab-sustech.github.io/BHA-project-page/assets/og.jpg" />
     <meta property="og:image:width" content="1200" />
@@ -29,7 +29,7 @@
       href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css?v=11" />
+    <link rel="stylesheet" href="styles.css?v=13" />
   </head>
   <body>
     <nav class="nav" id="nav">
@@ -62,7 +62,7 @@
       <div class="hero__shade" aria-hidden="true"></div>
       <div class="hero__aurora" aria-hidden="true"></div>
       <div class="hero__content">
-        <p class="hero__kicker reveal-h" data-i18n="hero.kicker">Non-invasive brain decoding · EEG & MEG</p>
+        <p class="hero__kicker reveal-h" data-i18n="hero.kicker">Brain visual decoding · EEG · MEG · fMRI · MUA</p>
         <h1 class="hero__title reveal-h">
           <span class="line"><span data-i18n="hero.t1">See what</span></span>
           <span class="line"><span><span data-i18n="hero.t2">the brain</span> <span class="grad" data-i18n="hero.t3">sees.</span></span></span>
@@ -72,19 +72,17 @@
           <p class="authors"><span>Dongyang Li<sup>1,2,3</sup></span><span>Peng Jiang<sup>1</sup></span><span>Jiayu Zuo<sup>2,3</sup></span><span>Chen Wei<sup>2,3</sup></span><span>Mei Wang<sup>1</sup></span><span>Liyuan Wang<sup>1,†</sup></span><span>Xiaoxuan Jia<sup>1,†</sup></span><span>Quanying Liu<sup>2,3,†</sup></span></p>
           <p class="affil"><span><sup>1</sup><span data-i18n="aff.1">Tsinghua University</span></span><span><sup>2</sup>Omni-Intelligence</span><span><sup>3</sup><span data-i18n="aff.3">Southern University of Science and Technology</span></span><span><sup>†</sup><span data-i18n="aff.c">Corresponding authors</span></span></p>
         </div>
-        <p class="hero__sub reveal-h" data-i18n="hero.sub">
-          BHA turns a few hundred milliseconds of brain activity into the picture a person is looking at — and, because it learns from four vision models kept separate, it shows which AI representations the brain actually carries, where it looks, and when.
-        </p>
+        <p class="hero__sub reveal-h" data-i18n="hero.sub">BHA turns brain activity into the picture being looked at. One recipe reads scalp EEG, MEG, fMRI and multi-unit activity (MUA) from inside the cortex. And because it learns from four vision models kept separate, it also shows which AI representations the brain carries, where it looks, and when.</p>
         <div class="hero__cta reveal-h">
           <a class="btn btn--grad" href="#film"><span class="btn__play" aria-hidden="true"></span><span data-i18n="hero.cta1">Watch the film</span></a>
           <a class="btn btn--glass" href="#insights" data-i18n="hero.cta2">What we learned</a>
           <a class="btn btn--glass" href="report.html" data-i18n="hero.cta3">Technical report</a>
         </div>
         <div class="hero__chips reveal-h">
-          <div class="chip"><b>93.9%</b><span data-i18n="chip.eeg">EEG retrieval, 200 images</span></div>
-          <div class="chip"><b>68.1%</b><span data-i18n="chip.meg">MEG retrieval, 200 images</span></div>
-          <div class="chip"><b>+42%</b><span data-i18n="chip.rec">sharper reconstructions</span></div>
-          <div class="chip"><b>45×</b><span data-i18n="chip.loso">chance, on a brain never seen</span></div>
+          <div class="chip"><b>93.9%</b><span data-i18n="chip.eeg">EEG · Top-1 of 200</span></div>
+          <div class="chip"><b>68.1%</b><span data-i18n="chip.meg">MEG · Top-1 of 200</span></div>
+          <div class="chip"><b>92.9%</b><span data-i18n="chip.fmri">fMRI · Top-1 of 300</span></div>
+          <div class="chip"><b>100%</b><span data-i18n="chip.mua">MUA · Top-1 of 100</span></div>
         </div>
       </div>
       <div class="hero__scroll" aria-hidden="true"><span></span></div>
@@ -138,43 +136,51 @@
       </section>
 
       <!-- ================= DECODER ================= -->
-      <section id="decoder" class="sec">
+      <section id="decoder" class="sec sec--decoder">
         <div class="wrap">
           <div class="sec__head reveal">
             <p class="kicker" data-i18n="dec.kicker">Live decoder</p>
-            <h2 class="h2" data-i18n-html="dec.title">From brainwaves <span class="grad">to pictures.</span></h2>
-            <p class="lede" data-i18n="dec.lede">Real data, no cherry-picked pixels. One participant looks at a photo they have never seen; their EEG goes into BHA; a picture comes out. Pick any image to run it.</p>
+            <h2 class="h2" data-i18n-html="dec.title">From brain activity <span class="grad">to pictures.</span></h2>
+            <p class="lede" data-i18n="dec.lede">Real recordings, nothing retouched. Someone looks at a photo they have never seen; their brain activity goes into BHA; a picture comes out. The same recipe reads EEG from the scalp, MEG around the head, fMRI of human visual cortex and multi-unit activity (MUA) from macaque visual cortex. Pick a recording, then a picture.</p>
           </div>
 
           <div class="demo reveal" id="demo">
+            <div class="demo__top">
+              <div class="demo__mods" role="tablist" data-i18n-attr="aria-label:dec.mods">
+                <button type="button" class="mod is-active" role="tab" aria-selected="true" data-mod="eeg"><b>EEG</b><span data-i18n="dec.m.eeg">human scalp</span></button>
+                <button type="button" class="mod" role="tab" aria-selected="false" data-mod="meg"><b>MEG</b><span data-i18n="dec.m.meg">human head</span></button>
+                <button type="button" class="mod" role="tab" aria-selected="false" data-mod="nsd"><b>fMRI</b><span data-i18n="dec.m.nsd">human cortex</span></button>
+                <button type="button" class="mod" role="tab" aria-selected="false" data-mod="tvsd"><b data-i18n="dec.m.tvsd.b">MUA</b><span data-i18n="dec.m.tvsd">macaque cortex</span></button>
+              </div>
+              <p class="demo__fact" id="demo-fact" data-i18n="dec.fact.eeg">63 scalp electrodes · 1 s per picture</p>
+            </div>
             <div class="demo__stage">
               <div class="demo__col demo__col--seen">
-                <span class="demo__lbl" data-i18n="dec.seen">What they saw</span>
+                <span class="demo__lbl" id="demo-seenlbl" data-i18n="dec.seen">What they saw</span>
                 <div class="demo__frame"><img id="demo-seen" src="assets/showcase/cheetah_gt.jpg" alt="Seen image" width="512" height="512" /></div>
                 <div class="demo__cap"><span class="demo__name"><b id="demo-name">cheetah</b><span id="demo-sub"></span></span></div>
               </div>
               <span class="demo__arrow" aria-hidden="true"></span>
               <div class="demo__col demo__col--mid">
-                <span class="demo__lbl" data-i18n="dec.eeg">Their brain, 63 channels</span>
-                <div class="demo__frame demo__frame--eeg"><canvas id="demo-eeg" width="640" height="640" aria-label="EEG traces"></canvas></div>
-                <div class="demo__cap"><span class="demo__track" aria-hidden="true"><i id="demo-bar"></i></span><span class="demo__ms" id="demo-ms">0 ms</span></div>
+                <span class="demo__lbl" id="demo-siglbl" data-i18n="dec.sig.eeg">Their brain · EEG, 63 channels</span>
+                <div class="demo__frame demo__frame--sig" id="demo-sigframe" role="button" tabindex="0" data-i18n-attr="aria-label:dec.zoom;title:dec.zoom"><canvas id="demo-sig" width="864" height="576"></canvas></div>
+                <div class="demo__cap" id="demo-sigcap"><span class="demo__lo" id="demo-lo"></span><span class="demo__track" aria-hidden="true"><i id="demo-bar"></i></span><span class="demo__ms" id="demo-ms">0 ms</span></div>
               </div>
               <span class="demo__arrow" aria-hidden="true"></span>
               <div class="demo__col demo__col--out">
                 <span class="demo__lbl demo__lbl--out" data-i18n="dec.out">What BHA decoded</span>
                 <div class="demo__frame demo__frame--out"><canvas id="demo-out" width="512" height="512"></canvas></div>
-                <div class="demo__cap"><span class="demo__capl" data-i18n="dec.draws">Three decodes</span><div class="demo__draws" id="demo-draws"></div></div>
+                <div class="demo__cap"><span class="demo__capl" id="demo-drawlbl" data-i18n="dec.draws">Three decodes</span><div class="demo__draws" id="demo-draws"></div></div>
               </div>
             </div>
             <div class="demo__pick">
-              <div class="demo__pickhead"><b data-i18n="dec.pick">Pick a picture</b><span class="demo__foot" data-i18n="dec.foot">THINGS-EEG2 held-out image · three independent decodes · best of ten participants shown</span></div>
+              <div class="demo__pickhead"><b data-i18n="dec.pick">Pick a picture</b><span class="demo__foot" id="demo-foot" data-i18n="dec.foot.eeg">THINGS-EEG2 held-out image · three independent decodes · best of ten participants shown</span></div>
               <div class="demo__picker" id="demo-picker"></div>
             </div>
           </div>
 
           <div class="wall reveal" aria-label="Seen and decoded image pairs">
             <div class="wall__row" id="wall-a"></div>
-            <div class="wall__row wall__row--rev" id="wall-b"></div>
           </div>
         </div>
       </section>
@@ -185,7 +191,7 @@
           <div class="sec__head reveal">
             <p class="kicker" data-i18n="how.kicker">How it works</p>
             <h2 class="h2" data-i18n-html="how.title">One brain model, <span class="grad">four teachers.</span></h2>
-            <p class="lede" data-i18n="how.lede">Every vision model sees an image differently. Instead of picking one — or averaging them into a single target — BHA lets four of them teach a single brain model and keeps their views separate when it matters.</p>
+            <p class="lede" data-i18n="how.lede">Every vision model sees an image differently. Instead of picking one — or averaging them into a single target — BHA lets four of them teach a single brain model and keeps their views separate when it matters. The pipeline is the same whatever the recording.</p>
           </div>
 
           <ol class="steps">
@@ -195,10 +201,10 @@
                 <span class="step__tag" data-i18n="how.s1tag">Real EEG · 8 of 63 channels</span>
               </div>
               <div class="step__head"><span class="step__n">01</span><h3 data-i18n="how.s1t">Record</h3></div>
-              <p data-i18n="how.s1b">A 63-electrode cap records the brain’s response to a picture: a few hundred milliseconds of electrical activity, noisy and faint.</p>
+              <p data-i18n="how.s1b">Scalp electrodes, magnetic sensors, an MRI scanner or electrodes in the cortex: each records the visual brain responding to a picture, in its own noisy and partial way.</p>
               <dl class="step__io">
-                <div><dt data-i18n="how.in">In</dt><dd data-i18n="how.s1in">A picture on a screen</dd></div>
-                <div><dt data-i18n="how.out">Out</dt><dd data-i18n="how.s1out">EEG or MEG signal</dd></div>
+                <div><dt data-i18n="how.in">In</dt><dd data-i18n="how.s1in">A picture in front of the eyes</dd></div>
+                <div><dt data-i18n="how.out">Out</dt><dd data-i18n="how.s1out">A brain recording: EEG, MEG, fMRI or MUA</dd></div>
               </dl>
             </li>
             <li class="step reveal">
@@ -213,10 +219,10 @@
                 </div>
               </div>
               <div class="step__head"><span class="step__n">02</span><h3 data-i18n="how.s2t">Learn from four teachers</h3></div>
-              <p data-i18n="how.s2b">The brain model is trained to predict what four different vision models see in the picture. Each teacher keeps its own read-out, and learned weights decide how much each view counts.</p>
+              <p data-i18n="how.s2b">A small input layer brings every kind of recording into one form. A single brain model then learns to predict what four vision models see in the picture; each teacher keeps its own read-out, and learned weights decide how much each counts.</p>
               <dl class="step__io">
-                <div><dt data-i18n="how.in">In</dt><dd data-i18n="how.s2in">EEG or MEG signal</dd></div>
-                <div><dt data-i18n="how.out">Out</dt><dd data-i18n="how.s2out">One shared view, four teacher views</dd></div>
+                <div><dt data-i18n="how.in">In</dt><dd data-i18n="how.s2in">A brain recording of any of the four kinds</dd></div>
+                <div><dt data-i18n="how.out">Out</dt><dd data-i18n="how.s2out">Five descriptions of the picture: one per teacher, one they share</dd></div>
               </dl>
             </li>
             <li class="step reveal">
@@ -227,7 +233,7 @@
               <div class="step__head"><span class="step__n">03</span><h3 data-i18n="how.s3t">Generate</h3></div>
               <p data-i18n="how.s3b">The prediction steers a frozen image generator. Nothing about the generator is retrained, so a better one can be swapped in tomorrow.</p>
               <dl class="step__io">
-                <div><dt data-i18n="how.in">In</dt><dd data-i18n="how.s3in">The brain model’s prediction</dd></div>
+                <div><dt data-i18n="how.in">In</dt><dd data-i18n="how.s3in">The five descriptions</dd></div>
                 <div><dt data-i18n="how.out">Out</dt><dd data-i18n="how.s3out">The picture, reconstructed</dd></div>
               </dl>
             </li>
@@ -329,7 +335,7 @@
                 <svg id="tchart-keep" viewBox="0 0 520 300" role="img" aria-label="Accuracy when only a 50 ms window is kept, versus window center."></svg>
               </div>
               <div class="tlegend" id="tlegend"></div>
-              <p class="viz__note" data-i18n="ins.l5.note">Left: accuracy lost when a 50 ms window is deleted. Right: accuracy when only that window is kept. Mean over participants; bands show ±1 SD for the composed output.</p>
+              <p class="viz__note" data-i18n="ins.l5.note">Left: accuracy lost when a 50 ms window is deleted. Right: accuracy when only that window is kept. Mean ± SD over participants.</p>
             </div>
           </article>
 
@@ -358,6 +364,7 @@
               <div data-i18n="diff.r1">Supervision</div><div data-i18n="diff.r1a">One vision model (usually CLIP), or several fused into one target</div><div class="diff__ours" data-i18n="diff.r1b">Four teachers, kept separate; the brain encoder and the fused target learned jointly</div>
               <div data-i18n="diff.r2">Decision</div><div data-i18n="diff.r2a">One similarity score in one space</div><div class="diff__ours" data-i18n="diff.r2b">Scores from each teacher’s own space, composed with learned weights</div>
               <div data-i18n="diff.r3">Generator</div><div data-i18n="diff.r3a">Fine-tuned or adapted to brain features</div><div class="diff__ours" data-i18n="diff.r3b">Frozen; native semantic and spatial conditions predicted separately</div>
+              <div data-i18n="diff.r5">Recordings</div><div data-i18n="diff.r5a">Built around one kind of recording</div><div class="diff__ours" data-i18n="diff.r5b">One recipe for EEG, MEG, fMRI and MUA; only the input layer changes</div>
               <div data-i18n="diff.r4">What you learn</div><div data-i18n="diff.r4a">An accuracy number</div><div class="diff__ours" data-i18n="diff.r4b">Which AI representations the brain carries, where each looks, when the signal arrives — plus the number</div>
             </div>
           </div>
@@ -369,15 +376,17 @@
         <div class="wrap">
           <div class="sec__head reveal">
             <p class="kicker" data-i18n="res.kicker">Results</p>
-            <h2 class="h2" data-i18n-html="res.title">A new state of the art, <span class="grad">on both EEG and MEG.</span></h2>
-            <p class="lede" data-i18n="res.lede">Shown 200 candidate pictures, how often does the model pick the exact one the person is looking at? Averages over ten EEG and four MEG participants on the public THINGS benchmarks.</p>
+            <h2 class="h2" data-i18n-html="res.title">One recipe, <span class="grad">four kinds of brain recording.</span></h2>
+            <p class="lede" data-i18n="res.lede">Shown a set of candidate pictures, how often does the model pick the exact one the brain was looking at? BHA sets a new state of the art on the public EEG and MEG benchmarks. The same model, with only its input layer changed, also reads fMRI and multi-unit activity from inside the cortex.</p>
           </div>
 
-          <div class="big3">
-            <div class="big reveal"><div class="big__v"><span class="count" data-to="93.9" data-dec="1">0</span>%</div><div class="big__l" data-i18n="big.eeg">EEG · Top-1 of 200</div><div class="big__n" data-i18n="big.eeg.n">previous best 82.6%</div></div>
-            <div class="big reveal"><div class="big__v"><span class="count" data-to="68.1" data-dec="1">0</span>%</div><div class="big__l" data-i18n="big.meg">MEG · Top-1 of 200</div><div class="big__n" data-i18n="big.meg.n">previous best 48.0%</div></div>
-            <div class="big reveal"><div class="big__v"><span class="count" data-to="53.3" data-dec="1">0</span>%</div><div class="big__l" data-i18n="big.data">with only 25% of the data</div><div class="big__n" data-i18n="big.data.n">backbone alone 42.7%</div></div>
+          <div class="big4">
+            <div class="big reveal"><span class="big__k" data-i18n="big.k.eeg">EEG · human scalp</span><div class="big__v"><span class="count" data-to="93.9" data-dec="1">0</span>%</div><div class="big__l" data-i18n="big.eeg">Top-1 of 200 pictures</div><div class="big__n" data-i18n="big.eeg.n">THINGS-EEG2 · previous best 82.6% · 87.0% before re-ranking</div><a class="big__go" href="#decoder" data-open-mod="eeg" data-i18n="big.go">See it decoded ↑</a></div>
+            <div class="big reveal"><span class="big__k" data-i18n="big.k.meg">MEG · human, 271 sensors</span><div class="big__v"><span class="count" data-to="68.1" data-dec="1">0</span>%</div><div class="big__l" data-i18n="big.meg">Top-1 of 200 pictures</div><div class="big__n" data-i18n="big.meg.n">THINGS-MEG · previous best 48.0% · 55.6% before re-ranking</div><a class="big__go" href="#decoder" data-open-mod="meg" data-i18n="big.go">See it decoded ↑</a></div>
+            <div class="big reveal"><span class="big__k" data-i18n="big.k.nsd">fMRI · human visual cortex</span><div class="big__v"><span class="count" data-to="92.9" data-dec="1">0</span>%</div><div class="big__l" data-i18n="big.nsd">Top-1 of 300 pictures</div><div class="big__n" data-i18n="big.nsd.n">Natural Scenes Dataset · MindEye2 98.3% · BHA highest on CLIP identification</div><a class="big__go" href="#decoder" data-open-mod="nsd" data-i18n="big.go">See it decoded ↑</a></div>
+            <div class="big reveal"><span class="big__k" data-i18n="big.k.tvsd">MUA · macaque V1, V4, IT</span><div class="big__v"><span class="count" data-to="100.0" data-dec="1">0</span>%</div><div class="big__l" data-i18n="big.tvsd">Top-1 of 100 pictures</div><div class="big__n" data-i18n="big.tvsd.n">TVSD, categories never seen in training · previous best 62.8% on the same split</div><a class="big__go" href="#decoder" data-open-mod="tvsd" data-i18n="big.go">See it decoded ↑</a></div>
           </div>
+          <p class="big__same reveal" data-i18n="big.same">Same brain model, same four teachers, same settings in all four. Only the input layer, the part that reads the recording, differs. On fMRI, MindEye2 stays ahead on retrieval and on most image metrics; on MUA, BHA also beats the best published decoder on all eight reconstruction metrics.</p>
 
           <div class="bars reveal" id="bars">
             <div class="bars__tabs"><button type="button" class="tab is-active" data-mod="eeg">EEG</button><button type="button" class="tab" data-mod="meg">MEG</button></div>
@@ -432,6 +441,36 @@
                 </tbody>
               </table>
             </div>
+            <div class="table-wrap">
+              <table class="tbl">
+                <caption data-i18n-html="res.t3cap"><strong>fMRI (Natural Scenes Dataset, participants 1, 2, 5 and 7).</strong> Image and Brain: 300-way retrieval Top-1 (%) in the two directions. Other rows as reported by MindEye2.</caption>
+                <thead>
+                  <tr><th data-i18n="res.th.method">Method</th><th data-i18n="res.th.img">Image ↑</th><th data-i18n="res.th.brain">Brain ↑</th><th>PixCorr ↑</th><th>SSIM ↑</th><th>AlexNet(2) ↑</th><th>AlexNet(5) ↑</th><th>Inception ↑</th><th>CLIP ↑</th><th>EffNet-B ↓</th><th>SwAV ↓</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Takagi &amp; Nishimoto</td><td>–</td><td>–</td><td>0.246</td><td>0.410</td><td>0.789</td><td>0.856</td><td>0.838</td><td>0.821</td><td>0.811</td><td>0.504</td></tr>
+                  <tr><td>Brain Diffuser</td><td>18.8</td><td>26.3</td><td>0.273</td><td>0.365</td><td>0.944</td><td>0.966</td><td>0.913</td><td>0.909</td><td>0.728</td><td>0.421</td></tr>
+                  <tr><td>MindEye</td><td>84.1</td><td>90.0</td><td>0.319</td><td>0.360</td><td>0.928</td><td>0.969</td><td>0.946</td><td>0.933</td><td>0.648</td><td>0.377</td></tr>
+                  <tr><td>MindEye2</td><td><b>98.3</b></td><td><b>98.8</b></td><td><b>0.322</b></td><td><b>0.431</b></td><td><b>0.961</b></td><td><b>0.986</b></td><td><b>0.954</b></td><td>0.930</td><td><b>0.619</b></td><td><b>0.344</b></td></tr>
+                  <tr class="ours"><td data-i18n="res.nsd.joint">BHA · one model, all participants</td><td>92.9</td><td>94.1</td><td>0.239</td><td>0.419</td><td>0.883</td><td>0.959</td><td>0.941</td><td><b>0.947</b></td><td>0.656</td><td>0.373</td></tr>
+                  <tr class="ours"><td data-i18n="res.nsd.me2">BHA · MindEye2 protocol</td><td>93.2</td><td>94.1</td><td>0.235</td><td>0.419</td><td>0.881</td><td>0.957</td><td>0.941</td><td>0.946</td><td>0.659</td><td>0.374</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-wrap">
+              <table class="tbl">
+                <caption data-i18n-html="res.t4cap"><strong>MUA (TVSD, mean of two macaques).</strong> Top-1: 100-way retrieval (%). † trained on the official split, in which the test categories appear in training; the other rows use the zero-shot split.</caption>
+                <thead>
+                  <tr><th data-i18n="res.th.method">Method</th><th>Top-1 ↑</th><th>PixCorr ↑</th><th>SSIM ↑</th><th>AlexNet(2) ↑</th><th>AlexNet(5) ↑</th><th>Inception ↑</th><th>CLIP ↑</th><th>EffNet-B ↓</th><th>SwAV ↓</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Ciferri et al. †</td><td>69.3</td><td>0.140</td><td>0.364</td><td>–</td><td>–</td><td><b>0.868</b></td><td><b>0.879</b></td><td>0.792</td><td>0.492</td></tr>
+                  <tr><td data-i18n="res.tvsd.fh">FuzzyAlign · high-level</td><td rowspan="2">62.8</td><td>0.156</td><td>0.387</td><td>0.832</td><td>0.931</td><td>0.799</td><td>0.839</td><td>0.836</td><td>0.541</td></tr>
+                  <tr><td data-i18n="res.tvsd.fl">FuzzyAlign · low-level</td><td>0.221</td><td>0.424</td><td>0.856</td><td>0.921</td><td>0.782</td><td>0.829</td><td>0.834</td><td>0.539</td></tr>
+                  <tr class="ours"><td>BHA</td><td><b>100.0</b></td><td><b>0.268</b></td><td><b>0.465</b></td><td><b>0.913</b></td><td><b>0.963</b></td><td>0.864</td><td><b>0.879</b></td><td><b>0.777</b></td><td><b>0.484</b></td></tr>
+                </tbody>
+              </table>
+            </div>
           </details>
           <p class="report-cta reveal"><a class="btn btn--grad" href="report.html" data-i18n="res.report">Read the technical report →</a><span data-i18n="res.reportSub">Model, ablations, pre-registered readout tests, interpretability and limitations, written for practitioners.</span></p>
         </div>
@@ -444,15 +483,16 @@
           <div class="sec__head sec__head--center reveal">
             <p class="kicker kicker--light" data-i18n="vis.kicker">Why it matters</p>
             <h2 class="h2 h2--light" data-i18n-html="vis.title">A new interface between <span class="grad">mind and machine.</span></h2>
-            <p class="lede lede--light" data-i18n="vis.lede">Non-invasive, wearable-ready, data-efficient. BHA is built for the constraints of the real world, not just the lab.</p>
+            <p class="lede lede--light" data-i18n="vis.lede">One method for four ways of recording the visual brain, from a cap of electrodes to arrays in the cortex. Data-efficient, independent of the generator, and open about what it relies on.</p>
           </div>
           <div class="pillars">
+            <article class="pillar reveal"><div class="pillar__ic" aria-hidden="true">◈</div><h3 data-i18n="vis.p0t">Recording-agnostic</h3><p data-i18n="vis.p0b">EEG, MEG, fMRI or MUA: the brain model, the teachers and the settings stay the same. A new sensor needs a new input layer, not a new method.</p></article>
             <article class="pillar reveal"><div class="pillar__ic" aria-hidden="true">⚡</div><h3 data-i18n="vis.p1t">Data-efficient</h3><p data-i18n="vis.p1b">Gains hold with a quarter of a participant’s data. Shorter calibration means products, not demos.</p></article>
             <article class="pillar reveal"><div class="pillar__ic" aria-hidden="true">⟲</div><h3 data-i18n="vis.p2t">Generator-agnostic</h3><p data-i18n="vis.p2b">The image generator stays frozen. Every advance in generative AI upgrades BHA for free.</p></article>
             <article class="pillar reveal"><div class="pillar__ic" aria-hidden="true">◎</div><h3 data-i18n="vis.p3t">Transparent</h3><p data-i18n="vis.p3b">We can show which image regions and which concepts the decoder relies on — the groundwork for clinical and consumer trust.</p></article>
           </div>
           <div class="road reveal">
-            <div class="road__item is-now"><span class="road__dot"></span><b data-i18n="road.1t">Now</b><p data-i18n="road.1b">State of the art on EEG and MEG, within-subject. Full pipeline, manuscript under review.</p></div>
+            <div class="road__item is-now"><span class="road__dot"></span><b data-i18n="road.1t">Now</b><p data-i18n="road.1b">State of the art on EEG and MEG within-subject; the same recipe verified on fMRI and on multi-unit activity from inside the cortex. Full pipeline, manuscript under review.</p></div>
             <div class="road__item"><span class="road__dot"></span><b data-i18n="road.2t">Next</b><p data-i18n="road.2b">Cross-subject generalization: a model that works on a person it has never seen (today 30.4% Top-1 on EEG, chance 0.5%).</p></div>
             <div class="road__item"><span class="road__dot"></span><b data-i18n="road.3t">Ambition</b><p data-i18n="road.3b">Real-time decoding on consumer-grade wearables, and the same recipe on new signals and new tasks.</p></div>
           </div>
@@ -511,11 +551,11 @@
     <footer class="foot">
       <div class="wrap foot__in">
         <span class="foot__brand"><span class="nav__logo" aria-hidden="true"></span>BHA</span>
-        <span data-i18n="footer">Beyond Hierarchical Alignment · manuscript under peer review · the photographs shown are test images from the THINGS database.</span>
+        <span data-i18n="footer">Beyond Hierarchical Alignment · manuscript under peer review · the photographs shown are test images from the THINGS database and the Natural Scenes Dataset.</span>
       </div>
     </footer>
 
-    <script src="i18n.js?v=12"></script>
-    <script src="script.js?v=9" defer></script>
+    <script src="i18n.js?v=15"></script>
+    <script src="script.js?v=11" defer></script>
   </body>
 </html>

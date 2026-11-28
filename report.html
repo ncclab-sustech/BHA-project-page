@@ -21,7 +21,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css" />
     <link rel="stylesheet" href="styles.css?v=11" />
-    <link rel="stylesheet" href="report.css?v=10" />
+    <link rel="stylesheet" href="report.css?v=11" />
   </head>
   <body class="rp">
     <nav class="nav is-scrolled rp-nav" id="nav">
@@ -40,9 +40,9 @@
         <p class="rp-kicker">Technical report · November 2026</p>
         <h1>Beyond Hierarchical Alignment</h1>
         <p class="rp-sub">Distilling teacher diversity for brain visual decoding</p>
-        <p class="rp-stand">A non-invasive brain decoder that learns from four vision models at once, composes their predictions, and reconstructs what a person saw with a frozen image generator. This report covers what works, what does not, and what the learned representations reveal.</p>
+        <p class="rp-stand">A brain decoder that learns from four vision models at once, composes their predictions, and reconstructs what was seen with a frozen image generator. It is developed on EEG and MEG and carries over to fMRI and to multi-unit activity (MUA) recorded inside the cortex. This report covers what works, what does not, and what the learned representations reveal.</p>
         <p class="rp-authors">Dongyang Li<sup>1,2,3</sup>, Peng Jiang<sup>1</sup>, Jiayu Zuo<sup>2,3</sup>, Chen Wei<sup>2,3</sup>, Mei Wang<sup>1</sup>, Liyuan Wang<sup>1,†</sup>, Xiaoxuan Jia<sup>1,†</sup>, Quanying Liu<sup>2,3,†</sup><br><span><sup>1</sup>Tsinghua University · <sup>2</sup>Omni-Intelligence · <sup>3</sup>Southern University of Science and Technology · <sup>†</sup>Corresponding authors</span></p>
-        <div class="rp-meta"><span>Manuscript under peer review</span><span>THINGS-EEG2 · THINGS-MEG</span><span>Every number from the manuscript or its follow-up tests</span><span>~20 min read</span></div>
+        <div class="rp-meta"><span>Manuscript under peer review</span><span>THINGS-EEG2 · THINGS-MEG · NSD · TVSD</span><span>Every number from the manuscript or its follow-up tests</span><span>~20 min read</span></div>
       </div>
       <div class="rp-keys rp-wide">
         <div><b>93.9<i>%</i></b><span>EEG 200-way Top-1, within participant</span><em>previous best 82.6%</em></div>
@@ -62,6 +62,7 @@
           <li><a href="#s4">The idea</a></li>
           <li><a href="#s5">Model</a></li>
           <li><a href="#s6">What drives the gain</a></li>
+          <li><a href="#s-rec">fMRI and MUA</a></li>
           <li><a href="#s7">Data efficiency</a></li>
           <li><a href="#s8">Interpretability</a></li>
           <li><a href="#s9">Limitations</a></li>
@@ -79,6 +80,7 @@
             <li><b>State of the art on both public benchmarks.</b> Within-participant 200-way retrieval reaches 87.0% Raw / 93.9% CSLS-2 Top-1 on THINGS-EEG2<span class="cites">[<a class="cite" href="#ref-gifford2022">1</a>]</span> (previous best 82.6%) and 55.6% / 68.1% on THINGS-MEG<span class="cites">[<a class="cite" href="#ref-hebart2023">2</a>]</span> (48.0%). Raw scores beat the best prior method on 8 of 10 EEG participants; CSLS-2 on all 10.</li>
             <li><b>Better reconstructions without touching the generator.</b> PixCorr 0.277, SSIM 0.454 and CLIP identification 0.830 against 0.195 / 0.336 / 0.808 for the strongest prior method, with SDXL-Turbo<span class="cites">[<a class="cite" href="#ref-sauer2024">3</a>]</span> and IP-Adapter<span class="cites">[<a class="cite" href="#ref-ye2023">4</a>]</span> kept frozen. Permuting the predicted conditions drops identification to chance, so the images carry stimulus-specific information.</li>
             <li><b>The gain is composition, not capacity.</b> Composing the shared score with teacher-specific scores adds about 5 points over the shared readout alone and 6 over the pretrained backbone. A linear or MLP head on the same backbone stops 2 to 4 points short, and the readout family itself is not what matters.</li>
+            <li><b>The recipe carries over to other recordings.</b> With only the input layer changed, the same model reaches 92.9% 300-way Top-1 on fMRI (Natural Scenes Dataset<span class="cites">[<a class="cite" href="#ref-allen2022">29</a>]</span>), where it has the highest CLIP identification of the compared methods while MindEye2<span class="cites">[<a class="cite" href="#ref-scotti2024mindeye2">18</a>]</span> leads retrieval, and 100.0% 100-way Top-1 on multi-unit activity from macaque visual cortex (TVSD<span class="cites">[<a class="cite" href="#ref-papale2025">30</a>]</span>) against 62.8% for the best published decoder on the same split.</li>
             <li><b>Cross-participant transfer is the open problem.</b> On a participant never seen in training the decoder reaches 22.5% Raw / 30.4% CSLS-2 Top-1 on EEG: 45 times chance, but far below within-participant accuracy. Readout specialisation does not help here.</li>
             <li><b>The representations are legible.</b> Teacher-specific readouts share one geometry (RSM correlations 0.71 to 0.91) yet attribute opposite signs to the same image regions; model units are concept-selective; the decoder depends on windows near 100 ms and 220 ms; adapting targets toward the brain improves retrieval but hurts reconstruction.</li>
           </ol>
@@ -443,6 +445,50 @@
           </div>
         </section>
 
+        <!-- OTHER RECORDINGS -->
+        <section id="s-rec" class="rp-sec">
+          <h2>Beyond EEG and MEG: fMRI and MUA</h2>
+          <p>Is the recipe tied to recordings from outside the skull? We reuse the THINGS-MEG recipe, its hyperparameters and the four teachers on two very different recordings, and change only how the recording enters the brain model.</p>
+          <h3>fMRI: Natural Scenes Dataset</h3>
+          <p>NSD<span class="cites">[<a class="cite" href="#ref-allen2022">29</a>]</span> contains 7T fMRI responses of eight participants to natural scenes. A participant-specific linear layer maps the voxels of visual cortex (12,682 to 17,907 per participant) to the token grid of the same brain model; it is the only participant-specific module, and one model is trained on all eight participants. The 1,000 images shared across participants form the test set. NSD has no object categories, so every image is its own class. Results are means over participants 1, 2, 5 and 7 and three seeds.</p>
+          <div class="table-wrap"><table class="rt">
+            <thead><tr><th>Raw Top-1 (%)</th><th>Candidates</th><th>Stage 1</th><th>Shared</th><th>BHA</th></tr></thead>
+            <tbody>
+              <tr><td>Brain → Image</td><td>300</td><td>92.4</td><td>92.8</td><td><b>92.9</b></td></tr>
+              <tr><td>Image → Brain</td><td>300</td><td>93.0</td><td>93.6</td><td><b>94.1</b></td></tr>
+              <tr><td>Brain → Image</td><td>1,000</td><td>84.6</td><td>85.4</td><td><b>85.5</b></td></tr>
+              <tr><td>Image → Brain</td><td>1,000</td><td>85.3</td><td>86.3</td><td><b>87.2</b></td></tr>
+            </tbody></table></div>
+          <p>Among the methods compared by MindEye2<span class="cites">[<a class="cite" href="#ref-scotti2024mindeye2">18</a>]</span>, BHA has the highest CLIP identification (0.947) and is second on retrieval, SSIM and SwAV. MindEye2 leads the remaining metrics; it fine-tunes its generator, whereas BHA trains no generator parameters. Under MindEye2's own protocol (pretraining on the other seven participants, fine-tuning on the target participant, normalisation with training trials only) retrieval and identification change by at most 0.3 points, so the result depends neither on joint training nor on the normalisation.</p>
+          <details class="rp-details"><summary>Full NSD comparison (participants 1, 2, 5 and 7)</summary>
+            <div class="table-wrap"><table class="rt">
+              <thead><tr><th>Method</th><th>Image ↑</th><th>Brain ↑</th><th>PixCorr ↑</th><th>SSIM ↑</th><th>AlexNet(2) ↑</th><th>AlexNet(5) ↑</th><th>Inception ↑</th><th>CLIP ↑</th><th>EffNet-B ↓</th><th>SwAV ↓</th></tr></thead>
+              <tbody>
+                <tr><td>Takagi &amp; Nishimoto</td><td>–</td><td>–</td><td>0.246</td><td>0.410</td><td>0.789</td><td>0.856</td><td>0.838</td><td>0.821</td><td>0.811</td><td>0.504</td></tr>
+                <tr><td>Brain Diffuser</td><td>18.8</td><td>26.3</td><td>0.273</td><td>0.365</td><td>0.944</td><td>0.966</td><td>0.913</td><td>0.909</td><td>0.728</td><td>0.421</td></tr>
+                <tr><td>MindEye</td><td>84.1</td><td>90.0</td><td>0.319</td><td>0.360</td><td>0.928</td><td>0.969</td><td>0.946</td><td>0.933</td><td>0.648</td><td>0.377</td></tr>
+                <tr><td>MindEye2</td><td><b>98.3</b></td><td><b>98.8</b></td><td><b>0.322</b></td><td><b>0.431</b></td><td><b>0.961</b></td><td><b>0.986</b></td><td><b>0.954</b></td><td>0.930</td><td><b>0.619</b></td><td><b>0.344</b></td></tr>
+                <tr class="ours"><td>BHA · one model, all participants</td><td>92.9</td><td>94.1</td><td>0.239</td><td>0.419</td><td>0.883</td><td>0.959</td><td>0.941</td><td><b>0.947</b></td><td>0.656</td><td>0.373</td></tr>
+                <tr class="ours"><td>BHA · MindEye2 protocol</td><td>93.2</td><td>94.1</td><td>0.235</td><td>0.419</td><td>0.881</td><td>0.957</td><td>0.941</td><td>0.946</td><td>0.659</td><td>0.374</td></tr>
+              </tbody></table></div>
+            <p class="rp-note">Image and Brain: 300-way retrieval Top-1 (%) in the two directions. Rows above BHA are as reported by MindEye2.</p>
+          </details>
+          <h3>MUA: THINGS Ventral Stream Spiking Dataset</h3>
+          <p>TVSD<span class="cites">[<a class="cite" href="#ref-papale2025">30</a>]</span> contains multi-unit activity recorded with Utah arrays in V1, V4 and IT of two macaques viewing THINGS images. One model is trained per animal (960 and 1,024 valid channels, five time bins each), and learned channel embeddings replace the position code derived from a sensor montage. We follow the zero-shot split of FuzzyAlign<span class="cites">[<a class="cite" href="#ref-song2026">31</a>]</span>, in which no test category is seen in training; test queries average the 30 repetitions of each of the 100 test images.</p>
+          <p>Retrieval is at ceiling: 100.0% Brain → Image Top-1 against 62.8% for FuzzyAlign on the same split. Ciferri et al.<span class="cites">[<a class="cite" href="#ref-ciferri2026">32</a>]</span> report 69.3% on the official split, in which the test categories appear in training. Every stage is near ceiling (98.2% Stage 1, 99.7% shared readout), so TVSD tests transfer to intracortical multi-unit activity, not the composition gain. With the generator frozen, reconstructions improve on both FuzzyAlign pipelines in all eight metrics for both animals. Against Ciferri et al., BHA is lower on Inception (0.864 against 0.868), equal on CLIP (0.879) and better on the other metrics.</p>
+          <details class="rp-details"><summary>Full TVSD table (mean of the two animals)</summary>
+            <div class="table-wrap"><table class="rt">
+              <thead><tr><th>Method</th><th>Top-1 ↑</th><th>PixCorr ↑</th><th>SSIM ↑</th><th>AlexNet(2) ↑</th><th>AlexNet(5) ↑</th><th>Inception ↑</th><th>CLIP ↑</th><th>EffNet-B ↓</th><th>SwAV ↓</th></tr></thead>
+              <tbody>
+                <tr><td>Ciferri et al. †</td><td>69.3</td><td>0.140</td><td>0.364</td><td>–</td><td>–</td><td><b>0.868</b></td><td><b>0.879</b></td><td>0.792</td><td>0.492</td></tr>
+                <tr><td>FuzzyAlign · high-level</td><td rowspan="2">62.8</td><td>0.156</td><td>0.387</td><td>0.832</td><td>0.931</td><td>0.799</td><td>0.839</td><td>0.836</td><td>0.541</td></tr>
+                <tr><td>FuzzyAlign · low-level</td><td>0.221</td><td>0.424</td><td>0.856</td><td>0.921</td><td>0.782</td><td>0.829</td><td>0.834</td><td>0.539</td></tr>
+                <tr class="ours"><td>BHA</td><td><b>100.0</b></td><td><b>0.268</b></td><td><b>0.465</b></td><td><b>0.913</b></td><td><b>0.963</b></td><td>0.864</td><td><b>0.879</b></td><td><b>0.777</b></td><td><b>0.484</b></td></tr>
+              </tbody></table></div>
+            <p class="rp-note">Top-1: 100-way retrieval (%). † trained on the official split, in which the test categories appear in training; the other rows use the zero-shot split. Other methods as reported by their authors.</p>
+          </details>
+        </section>
+
         <!-- 7 DATA EFFICIENCY -->
         <section id="s7" class="rp-sec">
           <h2>Data efficiency</h2>
@@ -506,6 +552,7 @@
           <h2>Limitations</h2>
           <ul class="rp-ul">
             <li><b>Cross-participant transfer.</b> LOSO accuracy is 22.5% Raw / 30.4% CSLS-2 on EEG and 3.6% / 5.3% on MEG. The encoder itself transfers poorly (22.5% versus 80.8% within), which leaves little teacher-specific signal to compose.</li>
+            <li><b>Other recordings.</b> fMRI and MUA were run as transfer tests with the THINGS-MEG recipe unchanged. On NSD, MindEye2 remains ahead on retrieval and on most image metrics; on TVSD retrieval is at ceiling at every stage, so neither dataset tests the composition gain.</li>
             <li><b>Transductive rescoring.</b> CSLS uses the unlabeled query set as references and depends on the cohort. Raw numbers are the non-transductive ones.</li>
             <li><b>Metric-dependent reconstruction.</b> Richer pretraining helps structure (SSIM) but not semantic identification at stronger generation settings; no single number summarises reconstruction quality.</li>
             <li><b>Temporal interpretation.</b> The 220 ms sensitivity overlaps image offset and the next stimulus; masking cannot separate these.</li>
@@ -545,6 +592,10 @@
             <li id="ref-shazeer2017"><span class="rp-ref__n">[26]</span><span><span class="rp-ref__a">Shazeer N, Mirhoseini A, Maziarz K, et al.</span> <span class="rp-ref__t">Outrageously large neural networks: The sparsely-gated mixture-of-experts layer.</span> <span class="rp-ref__v">ICLR</span>, 2017.</span></li>
             <li id="ref-fedus2022"><span class="rp-ref__n">[27]</span><span><span class="rp-ref__a">Fedus W, Zoph B, Shazeer N.</span> <span class="rp-ref__t">Switch Transformers: Scaling to trillion parameter models with simple and efficient sparsity.</span> <span class="rp-ref__v">JMLR</span>, 2022.</span></li>
             <li id="ref-oikarinen2023"><span class="rp-ref__n">[28]</span><span><span class="rp-ref__a">Oikarinen T, Weng TW.</span> <span class="rp-ref__t">CLIP-Dissect: Automatic description of neuron representations in deep vision networks.</span> <span class="rp-ref__v">ICLR</span>, 2023.</span></li>
+            <li id="ref-allen2022"><span class="rp-ref__n">[29]</span><span><span class="rp-ref__a">Allen EJ, St-Yves G, Wu Y, et al.</span> <span class="rp-ref__t">A massive 7T fMRI dataset to bridge cognitive neuroscience and artificial intelligence.</span> <span class="rp-ref__v">Nature Neuroscience</span>, 2022.</span></li>
+            <li id="ref-papale2025"><span class="rp-ref__n">[30]</span><span><span class="rp-ref__a">Papale P, Wang F, Self MW, Roelfsema PR.</span> <span class="rp-ref__t">An extensive dataset of spiking activity to reveal the syntax of the ventral stream.</span> <span class="rp-ref__v">Neuron</span>, 2025.</span></li>
+            <li id="ref-song2026"><span class="rp-ref__n">[31]</span><span><span class="rp-ref__a">Song Y, Xu C, Zheng Q, et al.</span> <span class="rp-ref__t">Fuzzy alignment resolves visual representations from 1024-channel brain recordings.</span> <span class="rp-ref__v">IEEE Transactions on Fuzzy Systems</span>, 2026.</span></li>
+            <li id="ref-ciferri2026"><span class="rp-ref__n">[32]</span><span><span class="rp-ref__a">Ciferri M, Ferrante M, Toschi N.</span> <span class="rp-ref__t">A modular semantic-structural pipeline for visual decoding from primate spiking data via selective temporal integration.</span> <span class="rp-ref__v">Imaging Neuroscience</span>, 2026.</span></li>
           </ol>
         </section>
       </main>

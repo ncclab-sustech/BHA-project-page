@@ -739,18 +739,102 @@ html[lang^="zh"] .h2 {
 }
 
 /* ---------- demo ---------- */
+.sec--decoder .sec__head {
+  max-width: 52rem;
+  margin-bottom: 2.2rem;
+}
+
 .demo {
   background: var(--card);
   border-radius: 28px;
   box-shadow: var(--shadow);
-  padding: 2rem;
+  padding: 1.4rem 2rem 1.5rem;
   border: 1px solid var(--line);
 }
 
-/* three equal square panels: seen → brain → decoded */
+/* which recording: EEG, MEG, fMRI or MUA */
+.demo__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.7rem 1.5rem;
+  margin-bottom: 1.3rem;
+}
+
+.demo__mods {
+  display: inline-flex;
+  gap: 0.25rem;
+  padding: 0.28rem;
+  border-radius: 999px;
+  background: var(--bg-soft);
+}
+
+.mod {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.5rem 1.05rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.25s, box-shadow 0.25s;
+}
+
+.mod b {
+  font-family: var(--head);
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--muted);
+  transition: color 0.25s;
+}
+
+.mod span {
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.03em;
+  color: var(--faint);
+}
+
+.mod:hover b {
+  color: var(--ink);
+}
+
+.mod.is-active {
+  background: var(--card);
+  box-shadow: var(--shadow-sm);
+}
+
+.mod.is-active b {
+  color: var(--ink);
+}
+
+.mod.is-active span {
+  color: var(--muted);
+}
+
+.mod:focus-visible,
+.demo__frame--sig:focus-visible {
+  outline: 2px solid var(--g1);
+  outline-offset: 2px;
+}
+
+.demo__fact {
+  flex: 1 1 12rem;
+  min-width: 0;
+  margin: 0;
+  text-align: right;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--faint);
+}
+
+/* seen → brain → decoded: two squares and, between them, the recording at the same height */
 .demo__stage {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 2.5rem minmax(0, 1fr) 2.5rem minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) 2.5rem minmax(0, 1.5fr) 2.5rem minmax(0, 1fr);
   grid-template-areas: "seen a1 eeg a2 out";
   align-items: start;
   container-type: inline-size;
@@ -809,8 +893,36 @@ html[lang^="zh"] .h2 {
   object-fit: cover;
 }
 
-.demo__frame--eeg {
-  background: #0b1020;
+.demo__frame--sig {
+  aspect-ratio: 3 / 2;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--line), var(--shadow-sm);
+  cursor: zoom-in;
+}
+
+/* the recording at full size, over the page */
+.sigzoom {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: none;
+  place-items: center;
+  background: rgba(11, 16, 32, 0.72);
+  cursor: zoom-out;
+}
+
+.sigzoom.is-open {
+  display: grid;
+}
+
+.sigzoom canvas {
+  width: min(94vw, 138vh);
+  height: auto;
+  max-width: none;
+  aspect-ratio: 3 / 2;
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: var(--shadow);
 }
 
 .demo__frame--out::after {
@@ -834,8 +946,8 @@ html[lang^="zh"] .h2 {
   position: relative;
   width: 1.5rem;
   height: 1.5rem;
-  /* label line + gap, then half of a panel: one panel is a third of what the gutters leave */
-  margin-top: calc(1.15rem + 0.7rem + (100cqw - 5rem) / 6 - 0.75rem);
+  /* label line + gap, then half of a panel: a square is 1 of the 3.5 parts the gutters leave */
+  margin-top: calc(1.15rem + 0.7rem + (100cqw - 5rem) / 7 - 0.75rem);
   color: var(--g2);
   animation: nudge 1.6s ease-in-out infinite;
 }
@@ -915,6 +1027,28 @@ html[lang^="zh"] .h2 {
   font-variant-numeric: tabular-nums;
 }
 
+.demo__lo {
+  color: var(--muted);
+}
+
+.demo__lo:empty {
+  display: none;
+}
+
+/* flat map: the track is the colour scale of the response */
+.demo__cap.is-ramp .demo__track {
+  height: 6px;
+  background: linear-gradient(90deg, #440154, #482878, #3e4a89, #31688e, #26828e, #1f9e89, #35b779, #6ece58, #b5de2b, #fde725);
+}
+
+.demo__cap.is-ramp .demo__track i {
+  display: none;
+}
+
+.demo__cap.is-ramp .demo__ms {
+  flex: 0 0 auto;
+}
+
 .demo__capl {
   white-space: nowrap;
   overflow: hidden;
@@ -954,8 +1088,8 @@ html[lang^="zh"] .h2 {
 }
 
 .demo__pick {
-  margin-top: 1.6rem;
-  padding-top: 1.3rem;
+  margin-top: 1.1rem;
+  padding-top: 1rem;
   border-top: 1px solid var(--line);
 }
 
@@ -984,7 +1118,7 @@ html[lang^="zh"] .h2 {
   display: flex;
   gap: 0.55rem;
   overflow-x: auto;
-  padding: 0.9rem 0 0.3rem;
+  padding: 0.75rem 0 0.2rem;
   scrollbar-width: none;
   mask-image: linear-gradient(90deg, #000 0, #000 94%, transparent);
   -webkit-mask-image: linear-gradient(90deg, #000 0, #000 94%, transparent);
@@ -995,10 +1129,10 @@ html[lang^="zh"] .h2 {
 }
 
 .pick {
-  flex: 0 0 64px;
-  width: 64px;
-  height: 64px;
-  border-radius: 14px;
+  flex: 0 0 56px;
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
   overflow: hidden;
   border: 2px solid transparent;
   padding: 0;
@@ -1024,6 +1158,15 @@ html[lang^="zh"] .h2 {
   border-color: var(--g1);
 }
 
+@media (max-width: 1080px) {
+  .demo__capl {
+    display: none;
+  }
+  .demo__col--out .demo__cap {
+    justify-content: flex-end;
+  }
+}
+
 @media (max-width: 860px) {
   /* the two pictures side by side, the signal that links them as a strip underneath */
   .demo__stage {
@@ -1034,8 +1177,8 @@ html[lang^="zh"] .h2 {
   .demo__arrow {
     display: none;
   }
-  .demo__frame--eeg {
-    aspect-ratio: 4 / 1;
+  .demo__top {
+    margin-bottom: 1rem;
   }
   .demo__col--mid {
     grid-template-rows: auto auto 1.5rem;
@@ -1052,6 +1195,43 @@ html[lang^="zh"] .h2 {
   .demo {
     padding: 1.1rem;
     border-radius: 22px;
+  }
+  .big4 {
+    gap: 0.7rem;
+  }
+  .big {
+    padding: 1rem 0.9rem 0.9rem;
+  }
+  .big__k {
+    font-size: 0.6rem;
+    letter-spacing: 0.04em;
+    margin-bottom: 0.7rem;
+  }
+  .big__v {
+    font-size: 2.1rem;
+  }
+  .big__l {
+    font-size: 0.92rem;
+  }
+  .big__n {
+    font-size: 0.66rem;
+  }
+  .demo__mods {
+    display: flex;
+    width: 100%;
+  }
+  .mod {
+    flex: 1;
+    justify-content: center;
+    padding: 0.5rem 0.4rem;
+  }
+  .mod span {
+    display: none;
+  }
+  .demo__fact {
+    flex-basis: 100%;
+    text-align: left;
+    font-size: 0.66rem;
   }
   .demo__frame {
     border-radius: 14px;
@@ -1082,16 +1262,16 @@ html[lang^="zh"] .h2 {
     border-radius: 8px;
   }
   .pick {
-    flex-basis: 56px;
-    width: 56px;
-    height: 56px;
-    border-radius: 12px;
+    flex-basis: 50px;
+    width: 50px;
+    height: 50px;
+    border-radius: 11px;
   }
 }
 
 /* ---------- wall ---------- */
 .wall {
-  margin-top: 2.2rem;
+  margin-top: 1.8rem;
   display: grid;
   gap: 0.8rem;
   overflow: hidden;
@@ -1122,7 +1302,7 @@ html[lang^="zh"] .h2 {
 
 /* one pair = two equal squares, seen on the left and decoded on the right, as in the decoder above */
 .pair {
-  --tile: 140px;
+  --tile: 132px;
   position: relative;
   flex: 0 0 auto;
   display: grid;
@@ -1536,25 +1716,55 @@ html[lang^="zh"] .h2 {
 }
 
 /* ---------- results ---------- */
-.big3 {
+/* one tile per kind of recording */
+.big4 {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.2rem;
-  margin-bottom: 2rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
 }
 
 .big {
+  display: flex;
+  flex-direction: column;
   background: var(--card);
   border-radius: var(--r);
-  padding: 1.6rem 1.6rem 1.4rem;
+  padding: 1.3rem 1.4rem 1.2rem;
   border: 1px solid var(--line);
   box-shadow: var(--shadow-sm);
+}
+
+.big__k {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.9rem;
+}
+
+.big__go {
+  margin-top: auto;
+  padding-top: 0.9rem;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--g1);
+}
+
+.big__go:hover {
+  text-decoration: underline;
+}
+
+.big__same {
+  max-width: 62rem;
+  margin: 1.1rem 0 2.2rem;
+  font-size: 0.95rem;
+  color: var(--muted);
 }
 
 .big__v {
   font-family: var(--head);
   font-weight: 800;
-  font-size: 3.6rem;
+  font-size: 3.1rem;
   line-height: 1;
   letter-spacing: -0.04em;
   background: var(--grad);
@@ -1805,7 +2015,7 @@ html[lang^="zh"] .h2 {
 /* ---------- vision ---------- */
 .pillars {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 1.2rem;
   position: relative;
 }
@@ -2159,7 +2369,9 @@ html[lang^="zh"] .h2 {
 
 /* ---------- responsive ---------- */
 @media (max-width: 1000px) {
-  .big3,
+  .big4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .pillars,
   .road,
   .minis {
