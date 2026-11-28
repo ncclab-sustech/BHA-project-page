@@ -336,7 +336,7 @@
       if (!el) return;
       var W = 520, H = 300, L = 42, R = 14, Tp = 30, B = 40, xs = D.centers, xmax = 800, ymax = 0;
       Object.keys(D.series).forEach(function (e) { D.series[e][key].forEach(function (v) { ymax = Math.max(ymax, v); }); });
-      ymax = Math.ceil(ymax / 10) * 10 || 10;
+      ymax = ymax <= 8 ? 8 : ymax <= 12 ? 12 : Math.ceil(ymax / 20) * 20;      // four equal steps with whole-number labels
       var X = function (v) { return L + (v / xmax) * (W - L - R); }, Y = function (v) { return Tp + (1 - v / ymax) * (H - Tp - B); };
       var s = '<text class="ttl" x="' + L + '" y="18">' + ttl + " · " + yLabel + "</text>";
       for (var g = 0; g <= ymax; g += ymax / 4) s += '<line class="ax" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(g) + '" y2="' + Y(g) + '"/><text class="tick" x="' + (L - 6) + '" y="' + (Y(g) + 4) + '" text-anchor="end">' + Math.round(g) + "</text>";
