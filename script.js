@@ -963,7 +963,7 @@
       unitsEl.innerHTML = UNITS.map(function (u) {
         var mx = u.imgs[0][1];
         return '<div class="unit"><div class="unit__tag"><span class="unit__id">' + t("ins.l4.unit") + " " + u.id + '</span><span class="unit__concept">' + t(u.concept) + '</span><span class="unit__sub">' + t("ins.l4.top5") + '</span></div><div class="unit__imgs">' +
-          u.imgs.map(function (x) { return '<div class="unit__img"><img src="assets/insight/img/' + x[0] + '.jpg" alt="' + x[0] + '" loading="lazy"><b>' + x[0].replace(/_/g, " ") + " · " + x[1].toFixed(3) + '</b><i style="width:' + (x[1] / mx) * 100 + '%"></i></div>'; }).join("") + "</div></div>";
+          u.imgs.map(function (x) { return '<div class="unit__img"><img src="assets/insight/img/' + x[0] + '.jpg" alt="' + x[0] + '" loading="lazy"><b>' + x[0].replace(/_/g, " ") + "<span> · " + x[1].toFixed(3) + '</span></b><i style="width:' + (x[1] / mx) * 100 + '%"></i></div>'; }).join("") + "</div></div>";
       }).join("");
     }
     renderUnits();
@@ -979,23 +979,24 @@
       } else cb.querySelectorAll(".bar__fill").forEach(function (f) { f.style.width = f.getAttribute("data-w") + "%"; });
     }
 
-    // L5: temporal masking curves, native SVG
-    var TEMP = null, curDs = "eeg";
+    // L5: temporal masking curves, native SVG. EEG and MEG: 50 ms windows; MUA: the five 25 ms bins of the input.
+    var TEMP = null, OCC = null, curDs = "eeg";
     var TCOL = { bha: "#ff3d81", shared_fusion: "#9fd0ff", dfn: "#f59e0b", openclip: "#2b5cff", mae: "#4ade80", dinov2l: "#c084fc" };
-    var TLAB = { bha: "BHA (composed)", shared_fusion: "shared expert", dfn: "DFN-6", openclip: "OpenCLIP", mae: "MAE-18", dinov2l: "DINOv2-12" };
+    var TLAB = { bha: "ins.l5.composed", shared_fusion: "ins.l3.shared", dfn: "DFN-6", openclip: "OpenCLIP", mae: "MAE-18", dinov2l: "DINOv2-12" };
+    function tlab(e) { return TLAB[e].indexOf("ins.") === 0 ? t(TLAB[e]) : TLAB[e]; }
     function tchart(svg, D, key, sdKey, title, yLabel, chance) {
       if (!svg) return;
       var W = 520, H = 300, L = 42, R = 14, Tp = 30, B = 40;
-      var xs = D.centers, xmax = 800;
+      var xs = D.centers, xmax = D.xmax || 800, few = xs.length < 12;
       var ymax = 0;
       Object.keys(D.series).forEach(function (e) { D.series[e][key].forEach(function (v) { ymax = Math.max(ymax, v); }); });
-      ymax = Math.ceil(ymax / 10) * 10 || 10;
+      ymax = ymax <= 8 ? 8 : ymax <= 12 ? 12 : Math.ceil(ymax / 20) * 20;      // four equal steps with whole-number labels
       var X = function (v) { return L + (v / xmax) * (W - L - R); }, Y = function (v) { return Tp + (1 - v / ymax) * (H - Tp - B); };
       var s = '<text class="ttl" x="' + L + '" y="18">' + title + ' · ' + yLabel + "</text>";
       for (var g = 0; g <= ymax; g += ymax / 4) s += '<line class="ax" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(g) + '" y2="' + Y(g) + '"/><text class="tick" x="' + (L - 6) + '" y="' + (Y(g) + 4) + '" text-anchor="end">' + Math.round(g) + "</text>";
-      [0, 200, 400, 600, 800].forEach(function (x) { s += '<text class="tick" x="' + X(x) + '" y="' + (H - B + 18) + '" text-anchor="middle">' + x + "</text>"; });
-      s += '<text class="tick" x="' + (W - R) + '" y="' + (H - 6) + '" text-anchor="end">ms after image onset</text>';
-      [100, 220].forEach(function (m) { s += '<line class="mark" x1="' + X(m) + '" x2="' + X(m) + '" y1="' + Tp + '" y2="' + (H - B) + '"/><text class="mlab" x="' + (X(m) + 4) + '" y="' + (Tp + 12) + '">' + m + " ms</text>"; });
+      (D.ticks || [0, 200, 400, 600, 800]).forEach(function (x) { s += '<text class="tick" x="' + X(x) + '" y="' + (H - B + 18) + '" text-anchor="middle">' + x + "</text>"; });
+      s += '<text class="tick" x="' + (W - R) + '" y="' + (H - 6) + '" text-anchor="end">' + t(D.xlabel || "ins.l5.x") + "</text>";
+      (D.marks || [100, 220]).forEach(function (m) { s += '<line class="mark" x1="' + X(m) + '" x2="' + X(m) + '" y1="' + Tp + '" y2="' + (H - B) + '"/><text class="mlab" x="' + (X(m) + 4) + '" y="' + (Tp + 12) + '">' + m + " ms</text>"; });
       if (chance != null) s += '<line class="ax" style="stroke:rgba(255,255,255,.4);stroke-dasharray:2 3" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(chance) + '" y2="' + Y(chance) + '"/>';
       // band for composed output
       var b = D.series.bha, up = "", dn = "";
@@ -1006,16 +1007,20 @@
         var d = "";
         xs.forEach(function (x, i) { d += (i ? "L" : "M") + X(x).toFixed(1) + " " + Y(Math.max(0, D.series[e][key][i])).toFixed(1) + " "; });
         s += '<path class="ln" d="' + d + '" stroke="' + TCOL[e] + '" stroke-width="' + (e === "bha" ? 2.6 : 1.6) + '" opacity="' + (e === "bha" || e === "dfn" ? 1 : 0.8) + '"/>';
+        if (few) xs.forEach(function (x, i) { s += '<circle cx="' + X(x).toFixed(1) + '" cy="' + Y(Math.max(0, D.series[e][key][i])).toFixed(1) + '" r="' + (e === "bha" ? 3.6 : 2.6) + '" fill="' + TCOL[e] + '"/>'; });
       });
       svg.innerHTML = s;
     }
     function renderTemporal() {
-      if (!TEMP) return;
-      var D = TEMP[curDs];
-      tchart(document.getElementById("tchart-del"), D, "del", "delSd", t("ins.l5.delete"), t("ins.l5.pp"), null);
-      tchart(document.getElementById("tchart-keep"), D, "keep", "keepSd", t("ins.l5.keep"), t("ins.l5.top1"), 0.5);
+      var D = curDs === "mua" ? (OCC && OCC.mua.time) : (TEMP && TEMP[curDs]);
+      if (!D) return;
+      var w = curDs === "mua" ? "25" : "50";
+      tchart(document.getElementById("tchart-del"), D, "del", "delSd", t("ins.l5.delete").replace("50", w), t("ins.l5.pp"), null);
+      tchart(document.getElementById("tchart-keep"), D, "keep", "keepSd", t("ins.l5.keep").replace("50", w), t("ins.l5.top1"), D.chance == null ? 0.5 : D.chance);
       var lg = document.getElementById("tlegend");
-      if (lg) lg.innerHTML = ["bha", "shared_fusion", "dfn", "openclip", "mae", "dinov2l"].map(function (e) { return '<span><i style="background:' + TCOL[e] + '"></i>' + TLAB[e] + "</span>"; }).join("");
+      if (lg) lg.innerHTML = ["bha", "shared_fusion", "dfn", "openclip", "mae", "dinov2l"].map(function (e) { return '<span><i style="background:' + TCOL[e] + '"></i>' + tlab(e) + "</span>"; }).join("");
+      var note = document.getElementById("tnote");
+      if (note) note.textContent = t(curDs === "mua" ? "ins.l5.note.mua" : "ins.l5.note");
     }
     fetch("assets/insight/temporal.json").then(function (r) { return r.json(); }).then(function (d) { TEMP = d; renderTemporal(); });
     document.querySelectorAll(".seg__btn[data-temporal]").forEach(function (b) {
@@ -1025,7 +1030,66 @@
       });
     });
 
-    if (I18N && I18N.onChange) I18N.onChange(function () { renderAttr(curAttr); renderUnits(); renderTemporal(); });
+    // L6: which part of cortex the frozen model reads (areas of the MUA arrays, regions of the fMRI voxels)
+    var occ = document.getElementById("occ"), occNote = document.getElementById("occ-note"), curOcc = "fmri";
+    function occBar(v, rand, cls) {
+      return '<span class="occ__bar' + (cls ? " " + cls : "") + '"><span class="occ__track"><span class="occ__fill" style="width:' + v + '%"></span>' +
+        (rand == null ? "" : '<i class="occ__rand" style="left:' + rand + '%" title="' + t("ins.w.rand") + " " + rand.toFixed(1) + '%"></i>') + '</span><b>' + v.toFixed(1) + "</b></span>";
+    }
+    function renderOcc() {
+      if (!occ || !OCC) return;
+      var s = '<div class="occ__head"><span></span><span>' + t("ins.w.keep") + "</span><span>" + t("ins.w.del") + "</span></div>";
+      if (curOcc === "mua") {
+        OCC.mua.areas.forEach(function (g) {
+          s += '<div class="occ__group">' + t("ins.w.monkey") + " " + g.animal + '<em>' + t("ins.w.full") + " " + g.full.toFixed(1) + "%</em></div>";
+          g.rows.forEach(function (r) {
+            s += '<div class="occ__row"><span class="occ__name">' + r.a + "<small>" + r.n + " " + t("ins.w.sites") + "</small></span>" + occBar(r.keep, null) + occBar(r.del, null, "occ__bar--del") + "</div>";
+          });
+        });
+      } else {
+        var F = OCC.fmri;
+        s += '<div class="occ__group">' + t("ins.w.people") + '<em>' + t("ins.w.full") + " " + F.full.toFixed(1) + "%</em></div>";
+        F.rows.forEach(function (r) {
+          s += '<div class="occ__row"><span class="occ__name">' + t("ins.w.r." + r.r) + "<small>" + Math.round(r.share * 100) + "% " + t("ins.w.vox") + "</small></span>" + occBar(r.keep, r.keepRand) + occBar(r.del, r.delRand, "occ__bar--del") + "</div>";
+        });
+        s += '<div class="occ__key"><i class="occ__rand"></i>' + t("ins.w.rand") + "</div>";
+      }
+      occ.innerHTML = s;
+      if (occNote) occNote.textContent = t("ins.w.note." + curOcc);
+    }
+    // L7: what every expert keeps of its own accuracy when one part of cortex is deleted
+    var oe = document.getElementById("occ-exp"), oeNote = document.getElementById("occ-exp-note"), curExp = "fmri";
+    function renderExp() {
+      if (!oe || !OCC || !OCC[curExp]) return;
+      var E = OCC[curExp].experts, s = '<div class="heat__corner">' + t("ins.e.without") + "</div>";
+      E.cols.forEach(function (c) { s += '<div class="heat__top">' + (curExp === "fmri" ? t("ins.w.r." + c) : c) + "</div>"; });
+      var lo = 100; E.rows.forEach(function (r) { r.left.forEach(function (v) { lo = Math.min(lo, v); }); });
+      ["openclip", "dfn", "mae", "dinov2l", "shared_fusion", "bha"].forEach(function (e) {
+        var r = E.rows.filter(function (x) { return x.e === e; })[0];
+        s += '<div class="heat__lab">' + tlab(e) + "<small>" + r.full.toFixed(1) + "%</small></div>";
+        r.left.forEach(function (v) {
+          var p = (v - lo) / (100 - lo);                       // darkest cell = the largest loss in this table
+          s += '<div class="heat__cell" style="background:' + col(2 * p - 1) + ";color:" + (p > 0.6 ? "#0b1020" : "#fff") + '">' + Math.round(v) + "%</div>";
+        });
+      });
+      oe.innerHTML = s;
+      if (oeNote) oeNote.textContent = t("ins.e.note." + curExp);
+    }
+    document.querySelectorAll(".seg__btn[data-exp]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        document.querySelectorAll(".seg__btn[data-exp]").forEach(function (x) { x.classList.toggle("is-active", x === b); });
+        curExp = b.getAttribute("data-exp"); renderExp();
+      });
+    });
+    fetch("assets/insight/occlusion.json").then(function (r) { return r.json(); }).then(function (d) { OCC = d; renderOcc(); renderExp(); renderTemporal(); });
+    document.querySelectorAll(".seg__btn[data-where]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        document.querySelectorAll(".seg__btn[data-where]").forEach(function (x) { x.classList.toggle("is-active", x === b); });
+        curOcc = b.getAttribute("data-where"); renderOcc();
+      });
+    });
+
+    if (I18N && I18N.onChange) I18N.onChange(function () { renderAttr(curAttr); renderUnits(); renderTemporal(); renderOcc(); renderExp(); });
   })();
 
   /* ---------- copy BibTeX ---------- */

@@ -20,8 +20,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css" />
-    <link rel="stylesheet" href="styles.css?v=14" />
-    <link rel="stylesheet" href="report.css?v=12" />
+    <link rel="stylesheet" href="styles.css?v=15" />
+    <link rel="stylesheet" href="report.css?v=13" />
   </head>
   <body class="rp">
     <nav class="nav is-scrolled rp-nav" id="nav">
@@ -261,7 +261,7 @@
           <div class="rp-eq">\[\sigma_{\mathrm{br}}^2 \le \mathbb{E}\,\mathcal{R}_{\mathrm{vis}}(\hat g_K) \le \sigma_{\mathrm{br}}^2 + \chi_n\Big[\sigma_{\mathrm{br}}^2 + \sigma_T^2\Big(\rho_T + \tfrac{1-\rho_T}{K}\Big)\Big],\]</div>
           <p>so the bound is strictly below any single-teacher predictor whenever \(K>1\), and the teacher term shrinks by \(K\) when their errors are uncorrelated. Second, alignment is not generation: for a frozen \(L_G\)-Lipschitz decoder \(G\), an adapted target \(\mathbf{t}=V(\mathbf{e})\) with angular error \(\delta\) and drift \(\Delta_G=\mathbb{E}\|G(\mathbf{t})-G(\mathbf{e})\|^2\),</p>
           <div class="rp-eq">\[\big|\sqrt{\mathcal{R}_G}-\sqrt{\Delta_G}\big| \le L_G\sqrt{2\delta}.\]</div>
-          <p>Even perfect alignment to an adapted target leaves \(\mathcal{R}_G=\Delta_G\): whatever helps discrimination can move features away from what the generator expects. BHA therefore keeps separate prediction spaces for retrieval and for reconstruction, and <a class="xref" href="#s8-6">Section 9.6</a> shows the trade-off empirically.</p>
+          <p>Even perfect alignment to an adapted target leaves \(\mathcal{R}_G=\Delta_G\): whatever helps discrimination can move features away from what the generator expects. BHA therefore keeps separate prediction spaces for retrieval and for reconstruction, and <a class="xref" href="#s8-6">Section 9.7</a> shows the trade-off empirically.</p>
         </section>
 
         <!-- 5 MODEL -->
@@ -591,7 +591,39 @@
             <figcaption><b>Figure 19. Temporal masking of frozen models.</b> 50 ms windows, 10 ms stride. Left: Top-1 lost when the window is deleted. Right: Top-1 when only the window is kept (chance 0.5%). Sensitivity peaks near 100 to 125 ms and again around 220 ms; later peaks overlap image offset, so masking cannot separate those contributions.</figcaption>
           </figure>
 
-          <h3 id="s8-6">9.6 Alignment is not generation</h3>
+          <h3 id="s8-occ">9.6 Which cortex the model reads: fMRI and MUA</h3>
+          <p>The masking test of <a class="xref" href="#s8-5">Section 9.5</a> also runs in space. On NSD and TVSD we set one part of the test recording to zero, which is its mean after z-scoring, or everything except that part, and evaluate the frozen models again. This analysis was run after the manuscript on its trained models (three seeds); it is not part of the manuscript. On NSD the parts are regions of the “streams” atlas that ships with the dataset: early visual cortex; the three intermediate regions (mid-ventral, mid-lateral, mid-parietal); and the three higher regions (ventral, lateral, parietal). On TVSD they are the arrays in V1, V4 and IT, and the five 25 ms bins of every recording site.</p>
+          <p><b>The composed output needs the hierarchy, not one region.</b> On fMRI, a random half of the voxels still gives 72.3% Top-1 of 1,000, against 85.5% with all of them. The half that lies in higher visual cortex gives 34.3%, and early visual cortex alone gives 9.2%, where a random set of the same size gives 55.8%. Deleting either end costs far more than deleting as many random voxels. On MUA no area is necessary: without V1, V4 or IT the composed output stays between 76.7% and 96.0% of 100. The strongest single area differs between the animals, V4 in monkey N and IT in monkey F. In time, deleting any one 25 ms bin costs at most 0.8 points, and the second bin alone (25 to 50 ms into each area's response window) gives 65.8%.</p>
+          <div class="table-wrap"><table class="rt">
+            <caption>NSD, composed output, Raw Top-1 (%) of 1,000; nothing deleted: 85.5. Mean of subjects 1, 2, 5, 7 and three seeds. Random sets have the size of the region.</caption>
+            <thead><tr><th>Region</th><th>Share of voxels</th><th>Only the region</th><th>Only a random set</th><th>Region deleted</th><th>Random set deleted</th></tr></thead>
+            <tbody>
+              <tr><td>Early visual</td><td>33%</td><td>9.2</td><td>55.8</td><td>47.2</td><td>79.1</td></tr>
+              <tr><td>Intermediate</td><td>16%</td><td>7.0</td><td>27.5</td><td>77.2</td><td>82.9</td></tr>
+              <tr><td>Higher visual</td><td>51%</td><td>34.3</td><td>72.3</td><td>29.7</td><td>70.9</td></tr>
+            </tbody></table></div>
+          <div class="table-wrap"><table class="rt">
+            <caption>TVSD, composed output, Raw Top-1 (%) of 100; nothing deleted: 100.0 in both animals. Mean of three seeds.</caption>
+            <thead><tr><th rowspan="2">Area</th><th colspan="3" class="grp">Monkey N</th><th colspan="3" class="grp">Monkey F</th></tr><tr><th>Sites</th><th>Only the area</th><th>Area deleted</th><th>Sites</th><th>Only the area</th><th>Area deleted</th></tr></thead>
+            <tbody>
+              <tr><td>V1</td><td>448</td><td>23.3</td><td>96.0</td><td>512</td><td>29.0</td><td>89.3</td></tr>
+              <tr><td>V4</td><td>256</td><td>76.7</td><td>82.7</td><td>192</td><td>18.7</td><td>95.7</td></tr>
+              <tr><td>IT</td><td>256</td><td>43.3</td><td>90.7</td><td>320</td><td>73.0</td><td>76.7</td></tr>
+            </tbody></table></div>
+          <p><b>The expert of the top-layer teacher reads the top of the hierarchy.</b> Three teachers are intermediate layers (DFN-6, MAE-18, DINOv2-12); OpenCLIP is the final image embedding. Its expert is the outlier on both datasets. On fMRI it keeps 67% of its own accuracy without early visual cortex, the most of any readout, and 20% without higher visual cortex, the least; this order holds in all 12 subject-by-seed runs. On MUA, deleting IT leaves it 62% against 84% for the composed output, and it loses more without IT than without V1 in all six runs. The intermediate-layer experts depend more on early cortex: without it DFN-6 and DINOv2-12 keep 41% and 43% on fMRI, and without V1 MAE-18 and DINOv2-12 keep the least on MUA. Used alone, the teacher-specific experts vary between seeds on TVSD (MAE-18 from 18% to 92%), so their MUA rows are less certain than the others. As in the rest of this section, these numbers describe what the trained models depend on, not where information exists in cortex.</p>
+          <div class="table-wrap"><table class="rt">
+            <caption>Share of its own Top-1 that each readout keeps when a part of cortex is deleted. “Alone”: its Top-1 (%) with nothing deleted.</caption>
+            <thead><tr><th rowspan="2">Readout</th><th colspan="4" class="grp">NSD (fMRI), part deleted</th><th colspan="4" class="grp">TVSD (MUA), area deleted</th></tr><tr><th>Alone</th><th>Early</th><th>Intermediate</th><th>Higher</th><th>Alone</th><th>V1</th><th>V4</th><th>IT</th></tr></thead>
+            <tbody>
+              <tr><td>OpenCLIP</td><td>64.0</td><td>67%</td><td>85%</td><td>20%</td><td>70.2</td><td>81%</td><td>77%</td><td>62%</td></tr>
+              <tr><td>DFN-6</td><td>74.5</td><td>41%</td><td>87%</td><td>37%</td><td>97.8</td><td>92%</td><td>88%</td><td>81%</td></tr>
+              <tr><td>MAE-18</td><td>75.9</td><td>52%</td><td>89%</td><td>31%</td><td>60.8</td><td>72%</td><td>83%</td><td>76%</td></tr>
+              <tr><td>DINOv2-12</td><td>68.7</td><td>43%</td><td>88%</td><td>35%</td><td>66.3</td><td>78%</td><td>86%</td><td>84%</td></tr>
+              <tr><td>Shared expert</td><td>85.4</td><td>54%</td><td>90%</td><td>35%</td><td>99.7</td><td>91%</td><td>89%</td><td>84%</td></tr>
+              <tr><td>BHA (composed)</td><td>85.5</td><td>55%</td><td>90%</td><td>35%</td><td>100.0</td><td>93%</td><td>89%</td><td>84%</td></tr>
+            </tbody></table></div>
+
+          <h3 id="s8-6">9.7 Alignment is not generation</h3>
           <p>The second bound in <a class="xref" href="#s4">Section 5</a> predicts a trade-off, and it appears in practice. Under the BiCLIP objective, adapting the visual target toward the brain makes retrieval better and reconstruction worse at the same time.</p>
           <figure class="rp-fig">
             <div id="fig-trap"></div>
@@ -660,6 +692,6 @@
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
-    <script src="report.js?v=11" defer></script>
+    <script src="report.js?v=12" defer></script>
   </body>
 </html>

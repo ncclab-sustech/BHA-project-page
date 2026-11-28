@@ -29,7 +29,7 @@
       href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css?v=14" />
+    <link rel="stylesheet" href="styles.css?v=15" />
   </head>
   <body>
     <nav class="nav" id="nav">
@@ -248,13 +248,13 @@
           <div class="sec__head reveal">
             <p class="kicker" data-i18n="ins.kicker">AI ↔ BI · What BHA reveals</p>
             <h2 class="h2" data-i18n-html="ins.title">A decoder that is also <span class="grad">an instrument.</span></h2>
-            <p class="lede" data-i18n="ins.lede">Because BHA keeps four AI “views” of every image separate instead of fusing them, it can answer questions no single-teacher decoder can: which AI representations the human brain actually carries, where in the image each one looks, and when the signal arrives. Six things we learned.</p>
+            <p class="lede" data-i18n="ins.lede">Because BHA keeps four AI “views” of every image separate instead of fusing them, it can answer questions no single-teacher decoder can: which AI representations the brain actually carries, where in the image each one looks, when the signal arrives, and which part of the cortex each one is read from. Eight things we learned, across four kinds of recording.</p>
           </div>
 
           <!-- L1 -->
           <article class="lesson reveal">
             <div class="lesson__text">
-              <span class="lesson__n">01</span>
+              <div class="lesson__meta"><span class="lesson__n">01</span><span class="lesson__rec">EEG</span></div>
               <h3 data-i18n="ins.l1.t">Not every AI sees like a brain — until you let it.</h3>
               <p data-i18n="ins.l1.b">We measured how well each vision model’s features can be predicted from EEG (brain–image cosine, higher = more brain-like). Out of the box, a web-trained CLIP-style model (DFN) is the most brain-predictable; self-supervised DINOv2 and masked MAE are almost unpredictable. Train a small adapter on their space and they become nearly as predictable — the brain-relevant information was there, encoded differently.</p>
               <p class="lesson__take" data-i18n="ins.l1.k">Takeaway: “brain-likeness” is a property of the readout, not only of the model. Pick teachers for what they add, then let the brain reshape them.</p>
@@ -272,7 +272,7 @@
           <!-- L2 -->
           <article class="lesson lesson--rev reveal">
             <div class="lesson__text">
-              <span class="lesson__n">02</span>
+              <div class="lesson__meta"><span class="lesson__n">02</span><span class="lesson__rec">EEG</span></div>
               <h3 data-i18n="ins.l2.t">The brain imposes a shared geometry on very different AIs.</h3>
               <p data-i18n="ins.l2.b">Ask the four vision models which images are similar to which, and they barely agree (correlation between their similarity structures 0.07–0.70). Ask BHA’s four expert heads — each predicting its own teacher’s space from the same brain signal — and they agree strongly (0.71–0.91). Passing through a brain pulls wildly different AI spaces into one geometry.</p>
               <p class="lesson__take" data-i18n="ins.l2.k">Takeaway: what the brain can express is the common denominator across vision models. The shared expert preserves image-to-image relations best (r = 0.82).</p>
@@ -290,7 +290,7 @@
           <!-- L3 -->
           <article class="lesson reveal">
             <div class="lesson__text">
-              <span class="lesson__n">03</span>
+              <div class="lesson__meta"><span class="lesson__n">03</span><span class="lesson__rec">EEG</span></div>
               <h3 data-i18n="ins.l3.t">Same geometry, different eyes.</h3>
               <p data-i18n="ins.l3.b">Occlude a patch of the image and watch each expert’s match score move. For the bok choy, the DFN and MAE experts raise the match from the leaves and the shared expert agrees; the OpenCLIP expert is pulled down by the very same leaves, and DINOv2 splits them. Try the boat or the recorder: there, MAE and DINOv2 lower the match from the one object DFN raises it from. Experts that embed images similarly can still use them in opposite ways.</p>
               <p class="lesson__take" data-i18n="ins.l3.k">Takeaway: this is why BHA composes expert scores instead of averaging them — averaging would cancel exactly these disagreements.</p>
@@ -305,7 +305,7 @@
           <!-- L4 -->
           <article class="lesson lesson--rev reveal">
             <div class="lesson__text">
-              <span class="lesson__n">04</span>
+              <div class="lesson__meta"><span class="lesson__n">04</span><span class="lesson__rec">EEG</span></div>
               <h3 data-i18n="ins.l4.t">Units of the brain-aligned model become concept-selective.</h3>
               <p data-i18n="ins.l4.b">Probe single units of BHA’s brain readout with held-out images: one fires for clothing (suit, chaps, coat), one for desserts, one for animals. Across all units, the concept profile of the brain predictions matches that of the vision models at cosine 0.61–0.81, against 0 for a shuffled control.</p>
               <p class="lesson__take" data-i18n="ins.l4.k">Takeaway: category structure survives the trip through 63 noisy electrodes. These are properties of the learned model, not claims about individual neurons in cortex.</p>
@@ -320,29 +320,69 @@
           <!-- L5 -->
           <article class="lesson reveal">
             <div class="lesson__text">
-              <span class="lesson__n">05</span>
+              <div class="lesson__meta"><span class="lesson__n">05</span><span class="lesson__rec">EEG</span><span class="lesson__rec">MEG</span><span class="lesson__rec">MUA</span></div>
               <h3 data-i18n="ins.l5.t">When the decision is made: two windows, 100 and 220 ms.</h3>
-              <p data-i18n="ins.l5.b">Delete a 50 ms slice of the recording and re-run the frozen model. Two slices matter: around 100 ms and around 220 ms after the image appears, where deleting costs up to 60 points of accuracy. The DFN expert and the composed BHA output depend on these windows far more than the DINOv2 and MAE experts — the same pattern on EEG and MEG.</p>
-              <p class="lesson__take" data-i18n="ins.l5.k">Takeaway: the decoder keys on the earliest visual responses, not on late cognition — and different AI teachers tap different moments of the response.</p>
+              <p data-i18n="ins.l5.b">Delete a 50 ms slice of the recording and re-run the frozen model. On EEG and MEG two slices matter: around 100 ms and around 220 ms after the image appears, where deleting costs up to 60 points of accuracy. The DFN expert and the composed BHA output depend on these windows far more than the DINOv2 and MAE experts.</p>
+              <p data-i18n="ins.l5.b2">Inside the cortex the picture changes. The MUA input has five 25 ms bins per recording site, and deleting any one of them costs less than a point. Yet the second bin alone, 25 to 50 ms into the response, is enough for 66 pictures in 100.</p>
+              <p class="lesson__take" data-i18n="ins.l5.k">Takeaway: the decoder keys on the earliest visual responses, not on late cognition. From the scalp it needs two specific moments; from inside the cortex no single moment is needed, and one 25 ms bin already carries most of the answer.</p>
             </div>
             <div class="lesson__viz card-ins">
               <div class="seg" role="tablist">
-                <button type="button" class="seg__btn is-active" data-temporal="eeg">THINGS-EEG2</button>
-                <button type="button" class="seg__btn" data-temporal="meg">THINGS-MEG</button>
+                <button type="button" class="seg__btn is-active" data-temporal="eeg">EEG</button>
+                <button type="button" class="seg__btn" data-temporal="meg">MEG</button>
+                <button type="button" class="seg__btn" data-temporal="mua">MUA</button>
               </div>
               <div class="tchart">
                 <svg id="tchart-del" viewBox="0 0 520 300" role="img" aria-label="Accuracy lost when a 50 ms window is deleted, versus window center."></svg>
                 <svg id="tchart-keep" viewBox="0 0 520 300" role="img" aria-label="Accuracy when only a 50 ms window is kept, versus window center."></svg>
               </div>
               <div class="tlegend" id="tlegend"></div>
-              <p class="viz__note" data-i18n="ins.l5.note">Left: accuracy lost when a 50 ms window is deleted. Right: accuracy when only that window is kept. Mean ± SD over participants.</p>
+              <p class="viz__note" id="tnote" data-i18n="ins.l5.note">Delete: accuracy lost when one 50 ms window is removed. Keep: accuracy when only that window is left. Mean ± SD over participants.</p>
             </div>
           </article>
 
-          <!-- L6 -->
+          <!-- L6: where in cortex -->
           <article class="lesson lesson--rev reveal">
             <div class="lesson__text">
-              <span class="lesson__n">06</span>
+              <div class="lesson__meta"><span class="lesson__n">06</span><span class="lesson__rec">fMRI</span><span class="lesson__rec">MUA</span></div>
+              <h3 data-i18n="ins.w.t">Where it reads: the whole visual hierarchy, not one area.</h3>
+              <p data-i18n="ins.w.b">Now delete in space instead of time: silence one part of the recording, or everything but that part, and re-run the frozen model. On human fMRI a random half of the voxels still gives 72% (all of them: 85.5%, of 1,000 pictures). Take that half from higher visual cortex alone and accuracy falls to 34%. Early visual cortex alone gives 9%, where a random set of the same size gives 56%.</p>
+              <p data-i18n="ins.w.b2">In the macaque arrays no area is indispensable: without V1, V4 or IT, BHA still finds 77 to 96 pictures in 100. The best single area reaches about three quarters, V4 in one animal and IT in the other.</p>
+              <p class="lesson__take" data-i18n="ins.w.k">Takeaway: BHA does not live off one privileged region. It needs early and higher visual cortex together, and with electrodes in the cortex it tolerates the loss of any one area.</p>
+            </div>
+            <div class="lesson__viz card-ins">
+              <div class="seg" role="tablist">
+                <button type="button" class="seg__btn is-active" data-where="fmri" data-i18n="ins.w.tab.fmri">fMRI · human</button>
+                <button type="button" class="seg__btn" data-where="mua" data-i18n="ins.w.tab.mua">MUA · macaque</button>
+              </div>
+              <div class="occ" id="occ"></div>
+              <p class="viz__note" id="occ-note"></p>
+            </div>
+          </article>
+
+          <!-- L7: each teacher's part of cortex -->
+          <article class="lesson reveal">
+            <div class="lesson__text">
+              <div class="lesson__meta"><span class="lesson__n">07</span><span class="lesson__rec">fMRI</span><span class="lesson__rec">MUA</span></div>
+              <h3 data-i18n="ins.e.t">The top-layer teacher reads the top of the visual hierarchy.</h3>
+              <p data-i18n="ins.e.b">Repeat the deletion for every expert and ask what share of its own accuracy survives. Three of the four teachers are taken from the middle of a vision network (DFN layer 6, MAE layer 18, DINOv2 layer 12). OpenCLIP alone is taken at the top, as the final image embedding, and its expert is the outlier in both species.</p>
+              <p data-i18n="ins.e.b2">On human fMRI it keeps 67% of its accuracy without early visual cortex, more than any other expert, and only 20% without higher visual cortex, less than any other. In the macaque, losing IT hurts it most: 62% left, against 84% for the composed output. The mid-layer experts lean the other way: without early cortex DFN and DINOv2 keep 41% and 43% on fMRI, and without V1 it is MAE and DINOv2 that keep the least in the macaque.</p>
+              <p class="lesson__take" data-i18n="ins.e.k">Takeaway: depth in a vision network lines up with position in the visual hierarchy, and BHA’s experts inherit it. Keeping the teachers apart lets one decoder show which cortex each kind of feature is read from. These are dependencies of the trained model, not a map of where information exists.</p>
+            </div>
+            <div class="lesson__viz card-ins">
+              <div class="seg" role="tablist">
+                <button type="button" class="seg__btn is-active" data-exp="fmri" data-i18n="ins.w.tab.fmri">fMRI · human</button>
+                <button type="button" class="seg__btn" data-exp="mua" data-i18n="ins.w.tab.mua">MUA · macaque</button>
+              </div>
+              <div class="heat heat--left" id="occ-exp"></div>
+              <p class="viz__note" id="occ-exp-note"></p>
+            </div>
+          </article>
+
+          <!-- L8 -->
+          <article class="lesson lesson--rev reveal">
+            <div class="lesson__text">
+              <div class="lesson__meta"><span class="lesson__n">08</span><span class="lesson__rec">EEG</span></div>
               <h3 data-i18n="ins.l6.t">Two results you can take to your own decoder.</h3>
               <p data-i18n="ins.l6.b">First, a bound: with K teachers whose errors are uncorrelated, the teacher-error part of the alignment risk shrinks by a factor of K — diversity is worth more than another epoch. Second, a trap: adapting the visual target to the brain raised brain–image agreement from 0.22 to 0.48 and retrieval from 30.1% to 37.8%, yet made reconstructions less recognisable (CLIP identification 0.754 → 0.706).</p>
               <p class="lesson__take" data-i18n="ins.l6.k">Takeaway: features that discriminate images drift away from what a frozen generator expects. Keep one prediction space per task — exactly what BHA does.</p>
@@ -365,7 +405,7 @@
               <div data-i18n="diff.r2">Decision</div><div data-i18n="diff.r2a">One similarity score in one space</div><div class="diff__ours" data-i18n="diff.r2b">Scores from each teacher’s own space, composed with learned weights</div>
               <div data-i18n="diff.r3">Generator</div><div data-i18n="diff.r3a">Fine-tuned or adapted to brain features</div><div class="diff__ours" data-i18n="diff.r3b">Frozen; native semantic and spatial conditions predicted separately</div>
               <div data-i18n="diff.r5">Recordings</div><div data-i18n="diff.r5a">Built around one kind of recording</div><div class="diff__ours" data-i18n="diff.r5b">One recipe for EEG, MEG, fMRI and MUA; only the input layer changes</div>
-              <div data-i18n="diff.r4">What you learn</div><div data-i18n="diff.r4a">An accuracy number</div><div class="diff__ours" data-i18n="diff.r4b">Which AI representations the brain carries, where each looks, when the signal arrives — plus the number</div>
+              <div data-i18n="diff.r4">What you learn</div><div data-i18n="diff.r4a">An accuracy number</div><div class="diff__ours" data-i18n="diff.r4b">Which AI representations the brain carries, where each looks, when the signal arrives and which cortex it is read from, plus the number</div>
             </div>
           </div>
         </div>
@@ -490,7 +530,7 @@
             <article class="pillar reveal"><div class="pillar__ic" aria-hidden="true">◈</div><h3 data-i18n="vis.p0t">Recording-agnostic</h3><p data-i18n="vis.p0b">EEG, MEG, fMRI or MUA: the brain model, the teachers and the settings stay the same. A new sensor needs a new input layer, not a new method.</p></article>
             <article class="pillar reveal"><div class="pillar__ic" aria-hidden="true">⚡</div><h3 data-i18n="vis.p1t">Data-efficient</h3><p data-i18n="vis.p1b">Gains hold with a quarter of a participant’s data. Shorter calibration means products, not demos.</p></article>
             <article class="pillar reveal"><div class="pillar__ic" aria-hidden="true">⟲</div><h3 data-i18n="vis.p2t">Generator-agnostic</h3><p data-i18n="vis.p2b">The image generator stays frozen. Every advance in generative AI upgrades BHA for free.</p></article>
-            <article class="pillar reveal"><div class="pillar__ic" aria-hidden="true">◎</div><h3 data-i18n="vis.p3t">Transparent</h3><p data-i18n="vis.p3b">We can show which image regions and which concepts the decoder relies on — the groundwork for clinical and consumer trust.</p></article>
+            <article class="pillar reveal"><div class="pillar__ic" aria-hidden="true">◎</div><h3 data-i18n="vis.p3t">Transparent</h3><p data-i18n="vis.p3b">We can show which image regions, which concepts, which moments and which parts of cortex the decoder relies on — the groundwork for clinical and consumer trust.</p></article>
           </div>
           <div class="road reveal">
             <div class="road__item is-now"><span class="road__dot"></span><b data-i18n="road.1t">Now</b><p data-i18n="road.1b">State of the art on EEG and MEG within-subject; the same recipe verified on fMRI and on multi-unit activity from inside the cortex. Full pipeline, manuscript under review.</p></div>
@@ -556,7 +596,7 @@
       </div>
     </footer>
 
-    <script src="i18n.js?v=16"></script>
-    <script src="script.js?v=12" defer></script>
+    <script src="i18n.js?v=17"></script>
+    <script src="script.js?v=13" defer></script>
   </body>
 </html>
