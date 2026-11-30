@@ -18,7 +18,8 @@
       "aff.3": "Southern University of Science and Technology",
       "aff.c": "Corresponding authors",
       "paper.kicker": "The paper",
-      "paper.status": "Manuscript under peer review, 2026.",
+      "paper.status": "arXiv:2611.36444 · under peer review, 2026.",
+      "paper.arxiv": "Paper on arXiv",
       "paper.cite": "Cite this work",
       "paper.copy": "Copy BibTeX",
       "paper.copied": "Copied",
@@ -36,7 +37,7 @@
       "hero.t3": "sees.",
       "hero.sub": "BHA turns brain activity into the picture being looked at. One recipe reads scalp EEG, MEG, fMRI and multi-unit activity (MUA) from inside the cortex. And because it learns from four vision models kept separate, it also shows which AI representations the brain carries, where it looks, and when.",
       "hero.cta1": "Watch the film",
-      "hero.cta2": "What we learned",
+      "hero.cta2": "Read the paper",
       "hero.cta3": "Technical report",
       "chip.eeg": "EEG · Top-1 of 200",
       "chip.meg": "MEG · Top-1 of 200",
@@ -161,7 +162,7 @@
       "vis.p3t": "Transparent",
       "vis.p3b": "We can show which image regions, which concepts, which moments and which parts of cortex the decoder relies on — the groundwork for clinical and consumer trust.",
       "road.1t": "Now",
-      "road.1b": "State of the art on EEG and MEG within-subject; the same recipe verified on fMRI and on multi-unit activity from inside the cortex. Full pipeline, manuscript under review.",
+      "road.1b": "State of the art on EEG and MEG within-subject; the same recipe verified on fMRI and on multi-unit activity from inside the cortex. Full pipeline; paper on arXiv, under review.",
       "road.2t": "Next",
       "road.2b": "Cross-subject generalization: a model that works on a person it has never seen (today 30.4% Top-1 on EEG, chance 0.5%).",
       "road.3t": "Ambition",
@@ -268,7 +269,7 @@
       "expl.kicker": "The explainer",
       "expl.title": "Four minutes. One idea.",
       "expl.lede": "Want the mechanism? A narrated walk-through in English: what we record, why brains and vision models describe one world, what the model learns from four teachers, what comes out, and what is still open. It was made before the fMRI and MUA experiments and covers EEG and MEG.",
-      "footer": "Beyond Hierarchical Alignment · manuscript under peer review · the photographs shown are test images from the THINGS database and the Natural Scenes Dataset."
+      "footer": "Beyond Hierarchical Alignment · arXiv:2611.36444 · the photographs shown are test images from the THINGS database and the Natural Scenes Dataset."
     },
     zh: {
       "nav.film": "短片",
@@ -281,7 +282,8 @@
       "aff.3": "南方科技大学",
       "aff.c": "通讯作者",
       "paper.kicker": "论文",
-      "paper.status": "论文同行评审中，2026。",
+      "paper.status": "arXiv:2611.36444 · 同行评审中，2026。",
+      "paper.arxiv": "arXiv 论文",
       "paper.cite": "引用本文",
       "paper.copy": "复制 BibTeX",
       "paper.copied": "已复制",
@@ -299,7 +301,7 @@
       "hero.t3": "所见。",
       "hero.sub": "BHA 把脑活动还原成正在看的画面。同一套方法可以读头皮 EEG、MEG、fMRI，也可以读皮层内的多单元活动（MUA）。又因为它向四个彼此独立的视觉模型学习，它还能告诉我们大脑携带了哪些 AI 表征、看向图像的哪里、信号何时到来。",
       "hero.cta1": "观看短片",
-      "hero.cta2": "我们学到了什么",
+      "hero.cta2": "阅读论文",
       "hero.cta3": "技术报告",
       "chip.eeg": "EEG · 200 选 1",
       "chip.meg": "MEG · 200 选 1",
@@ -424,7 +426,7 @@
       "vis.p3t": "透明可解释",
       "vis.p3b": "我们能展示解码器依赖图像的哪些区域、哪些概念、哪些时刻、皮层的哪些部分——这是临床与消费级信任的基础。",
       "road.1t": "现在",
-      "road.1b": "EEG 与 MEG 被试内最先进水平；同一套方法已在 fMRI 和皮层内的 MUA 上验证。完整流程，论文评审中。",
+      "road.1b": "EEG 与 MEG 被试内最先进水平；同一套方法已在 fMRI 和皮层内的 MUA 上验证。完整流程；论文已发布在 arXiv，评审中。",
       "road.2t": "下一步",
       "road.2b": "跨被试泛化：让模型在从未见过的人身上工作（目前 EEG 上 30.4% Top-1，随机水平 0.5%）。",
       "road.3t": "愿景",
@@ -531,7 +533,7 @@
       "expl.kicker": "讲解片",
       "expl.title": "四分钟，一个想法。",
       "expl.lede": "想了解机制？英文旁白逐步讲解：我们记录什么、为什么大脑与视觉模型描述的是同一个世界、模型从四位教师学到什么、输出什么、还有什么未解。讲解片制作于 fMRI 与 MUA 实验之前，内容只涉及 EEG 和 MEG。",
-      "footer": "Beyond Hierarchical Alignment · 论文同行评审中 · 页面展示的照片为 THINGS 数据库与 Natural Scenes Dataset 的测试图像。"
+      "footer": "Beyond Hierarchical Alignment · arXiv:2611.36444 · 页面展示的照片为 THINGS 数据库与 Natural Scenes Dataset 的测试图像。"
     }
   };
 
