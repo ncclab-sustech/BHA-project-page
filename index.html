@@ -132,7 +132,7 @@
             </div>
             <div class="player player--sm" id="player2">
               <video id="film-video2" class="player__video" preload="none" playsinline controls poster="video/explainer_poster.jpg?v=2">
-                <source src="video/explainer.mp4" type="video/mp4" />
+                <source src="video/explainer.mp4?v=2" type="video/mp4" />
                 <track kind="subtitles" src="video/explainer.vtt" srclang="en" label="English" default />
               </video>
               <button type="button" class="player__btn" id="film-play2" aria-label="Play the explainer">
@@ -547,7 +547,7 @@
             <article class="pillar reveal"><div class="pillar__ic" aria-hidden="true">◎</div><h3 data-i18n="vis.p3t">Transparent</h3><p data-i18n="vis.p3b">We can show which image regions, which concepts, which moments and which parts of cortex the decoder relies on — the groundwork for clinical and consumer trust.</p></article>
           </div>
           <div class="road reveal">
-            <div class="road__item is-now"><span class="road__dot"></span><b data-i18n="road.1t">Now</b><p data-i18n="road.1b">State of the art on EEG and MEG within-subject; the same recipe verified on fMRI and on multi-unit activity from inside the cortex. Full pipeline; paper on arXiv, under review.</p></div>
+            <div class="road__item is-now"><span class="road__dot"></span><b data-i18n="road.1t">Now</b><p data-i18n="road.1b">State of the art on EEG and MEG within-subject; the same recipe verified on fMRI and on multi-unit activity from inside the cortex. The paper is on arXiv; code and models coming soon.</p></div>
             <div class="road__item"><span class="road__dot"></span><b data-i18n="road.2t">Next</b><p data-i18n="road.2b">Cross-subject generalization: a model that works on a person it has never seen (today 30.4% Top-1 on EEG, chance 0.5%).</p></div>
             <div class="road__item"><span class="road__dot"></span><b data-i18n="road.3t">Ambition</b><p data-i18n="road.3b">Real-time decoding on consumer-grade wearables, and the same recipe on new signals and new tasks.</p></div>
           </div>
@@ -563,7 +563,7 @@
               <h2 class="paper__title">Beyond Hierarchical Alignment: Distilling Teacher Diversity for Brain Visual Decoding</h2>
               <p class="authors authors--ink"><span>Dongyang Li<sup>1,2,3</sup></span><span>Peng Jiang<sup>1</sup></span><span>Jiayu Zuo<sup>2,3</sup></span><span>Chen Wei<sup>2,3</sup></span><span>Mei Wang<sup>1</sup></span><span>Liyuan Wang<sup>1,†</sup></span><span>Xiaoxuan Jia<sup>1,†</sup></span><span>Quanying Liu<sup>2,3,†</sup></span></p>
               <p class="affil affil--ink"><span><sup>1</sup><span data-i18n="aff.1">Tsinghua University</span></span><span><sup>2</sup>Omni-Intelligence</span><span><sup>3</sup><span data-i18n="aff.3">Southern University of Science and Technology</span></span><span><sup>†</sup><span data-i18n="aff.c">Corresponding authors</span></span></p>
-              <p class="paper__status" data-i18n="paper.status">arXiv:2611.36444 · under peer review, 2026.</p>
+              <p class="paper__status" data-i18n="paper.status">arXiv:2611.36444 · code and models coming soon.</p>
               <div class="paper__links">
                 <a class="btn btn--ink" href="https://arxiv.org/abs/2611.36444" target="_blank" rel="noopener" data-i18n="paper.arxiv">Paper on arXiv</a>
                 <a class="btn btn--line" href="https://arxiv.org/pdf/2611.36444" target="_blank" rel="noopener">PDF</a>
@@ -575,16 +575,19 @@
             </div>
             <div class="paper__cite">
               <div class="cite__head"><span data-i18n="paper.cite">Cite this work</span><button type="button" class="cite__copy" id="cite-copy" data-i18n="paper.copy">Copy BibTeX</button></div>
-              <pre class="cite__pre" id="cite-bib" tabindex="0">@article{li2026bha,
-  title   = {Beyond Hierarchical Alignment:
-             Distilling Teacher Diversity for
-             Brain Visual Decoding},
-  author  = {Li, Dongyang and Jiang, Peng and
-             Zuo, Jiayu and Wei, Chen and
-             Wang, Mei and Wang, Liyuan and
-             Jia, Xiaoxuan and Liu, Quanying},
-  journal = {arXiv preprint arXiv:2611.36444},
-  year    = {2026}
+              <pre class="cite__pre" id="cite-bib" tabindex="0">@misc{li2026bha,
+  title = {Beyond Hierarchical Alignment:
+           Distilling Teacher Diversity for
+           Brain Visual Decoding},
+  author = {Dongyang Li and Peng Jiang and
+            Jiayu Zuo and Chen Wei and
+            Mei Wang and Liyuan Wang and
+            Xiaoxuan Jia and Quanying Liu},
+  year = {2026},
+  eprint = {2611.36444},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.CV},
+  url = {https://arxiv.org/abs/2611.36444}
 }</pre>
             </div>
           </div>
@@ -613,7 +616,7 @@
       </div>
     </footer>
 
-    <script src="i18n.js?v=19"></script>
+    <script src="i18n.js?v=20"></script>
     <script src="script.js?v=13" defer></script>
   </body>
 </html>

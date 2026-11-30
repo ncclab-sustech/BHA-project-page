@@ -164,7 +164,7 @@ def slide_close(s):
     body = """<div style="display:flex;gap:22px;margin-top:50px;flex-wrap:wrap">
 <div class="card" style="padding:20px 34px;font-size:30px">Non-invasive</div><div class="card" style="padding:20px 34px;font-size:30px">Data-efficient</div><div class="card" style="padding:20px 34px;font-size:30px">Generator-agnostic</div><div class="card" style="padding:20px 34px;font-size:30px">Transparent</div></div>
 <div class="sub" style="font-size:34px;margin-top:70px">And this is just the first picture.</div>"""
-    return shell(s["kicker"], 'A new interface between<br><span class="g">mind and machine.</span>', body, "manuscript under review · anonymous", 104)
+    return shell(s["kicker"], 'A new interface between<br><span class="g">mind and machine.</span>', body, "arXiv:2611.36444", 104)
 
 def slide_world(s):
     views = [("The brain", "gen0", "none", "its reading"), ("OpenCLIP", "gt", "none", "meaning"), ("DFN", "gt", "saturate(1.9) hue-rotate(12deg)", "web semantics"), ("MAE", "gt", "blur(6px) saturate(.6)", "texture & layout"), ("DINOv2", "gt", "grayscale(1) contrast(1.6)", "shape & parts")]
