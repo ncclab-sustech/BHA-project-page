@@ -2,8 +2,26 @@
 
 Project page for *Beyond Hierarchical Alignment: Distilling Teacher Diversity for Brain Visual Decoding*.
 
-BHA decodes what a person sees from non-invasive brain recordings (EEG, MEG) by distilling several vision foundation models into one brain model, with state-of-the-art retrieval and reconstruction on the THINGS benchmarks.
+- **Site:** https://ncclab-sustech.github.io/BHA-project-page/
+- **Paper:** https://arxiv.org/abs/2611.36444
+- **Technical report:** https://ncclab-sustech.github.io/BHA-project-page/report.html
+- **Demo:** https://huggingface.co/spaces/LidongYang/BHA
 
-**Live site:** enable GitHub Pages on this repository (Settings → Pages → branch `main`, folder `/`).
+BHA decodes the picture a person is looking at from a brain recording. One brain model learns from
+four vision models at once; the same recipe reads EEG, MEG, fMRI and multi-unit activity (MUA) from
+inside the cortex.
 
-This repository contains **only** the static project website (HTML/CSS/JS and figures). Research code is not included here. The page is kept anonymous while the manuscript is under review.
+This repository holds only the static website (HTML, CSS, JavaScript, figures and videos). Code and
+models: coming soon.
+
+```bibtex
+@misc{li2026bha,
+  title         = {Beyond Hierarchical Alignment: Distilling Teacher Diversity for Brain Visual Decoding},
+  author        = {Dongyang Li and Peng Jiang and Jiayu Zuo and Chen Wei and Mei Wang and Liyuan Wang and Xiaoxuan Jia and Quanying Liu},
+  year          = {2026},
+  eprint        = {2611.36444},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV},
+  url           = {https://arxiv.org/abs/2611.36444}
+}
+```

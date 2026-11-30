@@ -239,7 +239,7 @@ scene((r,p)=>{
   const h=words(pad,'A new interface between *mind and machine.','h',{position:'absolute',left:0,top:260,fontSize:'120px',maxWidth:'1500px'});
   const last=words(pad,'And this is just the first picture.','h',{position:'absolute',left:0,top:640,fontSize:'60px',fontWeight:600,color:'rgba(255,255,255,.8)'});
   const mark=el('div','',`<div style="display:flex;align-items:center;gap:22px"><i style="width:34px;height:34px;border-radius:9px;transform:rotate(45deg);display:inline-block" class="gradbg"></i><span class="big" style="font-size:72px;letter-spacing:.04em">BHA</span></div>`,{position:'absolute',left:0,top:800,opacity:0});pad.appendChild(mark);
-  r.appendChild(el('div','foot','manuscript under review · anonymous'));
+  r.appendChild(el('div','foot','arXiv:2611.36444'));
   return (t,c)=>{wall.style.transform=`translate(${-t*8}px,${-t*5}px)`;chips.forEach((ch,i)=>pop(ch,t,c[Math.min(i,2)]+(i>=2?(i-2)*.25:0),.5));setWords(h,t,c[3],.1,.9);setWords(last,t,c[4],.07,.7);fadeUp(mark,t,c[4]+1);}
 });
 

@@ -141,7 +141,7 @@ scene(72,12,r=>{
   const cream=el('div','cream');r.appendChild(cream);
   const h=words(cream,'See what the brain *sees.','serif',{top:330,fontSize:'136px'});
   const mark=el('div','mark','<i></i>BHA',{top:600,opacity:0});cream.appendChild(mark);
-  const cap=el('div','cap','beyond hierarchical alignment · manuscript under review · 2026',{left:0,top:700,width:1920,textAlign:'center',opacity:0});cream.appendChild(cap);
+  const cap=el('div','cap','beyond hierarchical alignment · arXiv:2611.36444 · 2026',{left:0,top:700,width:1920,textAlign:'center',opacity:0});cream.appendChild(cap);
   return t=>{cream.style.opacity=P(t,0,.9,E.sine);setWords(h,t,.9,.16,1.5);fade(mark,t,3.6,1.4);fade(cap,t,4.6,1.2);}
 });
 window.TOTAL=84;
