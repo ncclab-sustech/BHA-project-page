@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
-"""BHA explainer builder: render | tts | assemble  (paper-talk-pipeline stages)."""
-import json, os, re, subprocess, sys, math, shutil
+"""BHA explainer builder: render | tts | assemble | picture  (paper-talk-pipeline stages).
+
+`picture` redraws the picture track over the recorded narration (audio/narration.m4a): a title card,
+then every slide with a slow push-in drawn with sub-pixel sampling."""
+import json, os, random, re, subprocess, sys, math, shutil
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.environ.get("BHA_REPO")
@@ -9,6 +12,9 @@ CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 S = json.load(open(os.path.join(HERE, "slides.json")))
 SLIDES = S["slides"]
 W, H, FPS = 1920, 1080, 30
+SCALE = 2            # slides are rendered at 3840x2160 so that the push-in can be resampled
+TITLE_HOLD = 4.0     # seconds the title card stays before the narration starts
+ZOOM, FADE = 0.045, 0.45
 for d in ["slides", "frames", "audio", "segments", "video"]:
     os.makedirs(os.path.join(HERE, d), exist_ok=True)
 
@@ -57,11 +63,21 @@ h1 .g{background:linear-gradient(95deg,#06c7f1,#2b5cff 30%,#7c3aed 65%,#ff3d81);
 .gradtxt{background:linear-gradient(95deg,#06c7f1,#2b5cff 30%,#7c3aed 65%,#ff3d81);-webkit-background-clip:text;background-clip:text;color:transparent}
 """
 
-def shell(kicker, title, body, foot="", title_size=None, bg_image=None):
+def wall(cols=9, rows=5, tile=180, gap=30):
+    """Wall of showcase pictures that fits the slide exactly: every tile complete, the same gap between
+    tiles and to the edge (9 x 180 + 10 x 30 = 1920, 5 x 180 + 6 x 30 = 1080)."""
+    assert cols * tile + (cols + 1) * gap == W and rows * tile + (rows + 1) * gap == H
+    names = [m["id"] for m in json.load(open(os.path.join(SHOW, "manifest.json")))]
+    random.Random(5).shuffle(names)
+    kind = lambda i: "gt" if (i // cols + i % cols) % 2 == 0 else "gen0"
+    tiles = "".join(f'<img src="{img(n, kind(i))}" style="width:{tile}px;height:{tile}px;border-radius:{int(tile * .06)}px;object-fit:cover">' for i, n in enumerate(names[:cols * rows]))
+    return f'<div style="position:absolute;inset:0;padding:{gap}px;display:grid;grid-template-columns:repeat({cols},{tile}px);gap:{gap}px;filter:saturate(1.1)">{tiles}</div>'
+
+def shell(kicker, title, body, foot="", title_size=None, bg_image=False):
     ts = f"style='font-size:{title_size}px'" if title_size else ""
     bgi = ""
     if bg_image:
-        bgi = (f"<div style=\"position:absolute;inset:0;background:url('file://{bg_image}') center/cover;filter:saturate(1.1)\"></div>"
+        bgi = (wall() +
                "<div style=\"position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,16,32,.95) 0%,rgba(11,16,32,.82) 45%,rgba(11,16,32,.35) 100%)\"></div>")
     return f"""<!doctype html><html><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -71,7 +87,7 @@ def shell(kicker, title, body, foot="", title_size=None, bg_image=None):
 
 def slide_hook(s):
     body = """<div class="sub" style="font-size:36px;margin-top:34px">Non-invasive brain decoding with EEG and MEG.<br>No surgery. No implants. Just a cap of electrodes.</div>"""
-    return shell(s["kicker"], 'See what<br>the brain <span class="g">sees.</span>', body, "a four-minute explainer", 118, bg_image=os.path.join(REPO, "video", "showreel_poster.jpg"))
+    return shell(s["kicker"], 'See what<br>the brain <span class="g">sees.</span>', body, "a four-minute explainer", 118, bg_image=True)
 
 def slide_setup(s):
     facts = [("63", "electrodes on the scalp"), ("250 Hz", "sampling rate"), ("16,540", "training images per person"), ("200", "held-out test images"), ("10 + 4", "EEG and MEG participants")]
@@ -158,7 +174,7 @@ def slide_qa(s):
     q = s["questions"]
     cards = "".join(f'<div class="card" style="padding:44px 48px"><div class="kicker" style="color:#c7d2ff;margin-bottom:16px">Q</div><div style="font-family:\'Plus Jakarta Sans\';font-weight:800;font-size:46px;line-height:1.1">{x["prompt"]}</div><div style="font-size:28px;color:rgba(255,255,255,.78);margin-top:26px;line-height:1.45">{x["answer"]}</div></div>' for x in q)
     body = f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:36px;margin-top:60px">{cards}</div>'
-    return shell(s["kicker"], s["title"], body, "reviewer discussion", 66)
+    return shell(s["kicker"], s["title"], body, "common questions", 66)
 
 def slide_close(s):
     body = """<div style="display:flex;gap:22px;margin-top:50px;flex-wrap:wrap">
@@ -179,17 +195,43 @@ def slide_world(s):
 {cards}</div>"""
     return shell(s["kicker"], s["title"], body, "platonic representation hypothesis · Huh et al., 2024", 64)
 
+AUTHORS = [("Dongyang Li", "1,2,3"), ("Peng Jiang", "1"), ("Jiayu Zuo", "2,3"), ("Chen Wei", "2,3"), ("Mei Wang", "1"),
+           ("Liyuan Wang", "1,†"), ("Xiaoxuan Jia", "1,†"), ("Quanying Liu", "2,3,†")]
+AFFILIATIONS = [("1", "Tsinghua University"), ("2", "Omni-Intelligence"), ("3", "Southern University of Science and Technology")]
+
+def slide_title():
+    """Title card: paper title, authors and affiliations, centred. Not narrated."""
+    person = lambda a: f'<span style="margin:0 15px;white-space:nowrap">{a[0]}<sup style="font-size:.58em;margin-left:2px">{a[1]}</sup></span>'
+    aff = "".join(f'<span style="margin:0 16px;white-space:nowrap"><sup style="font-size:.7em;margin-right:4px">{k}</sup>{v}</span>' for k, v in AFFILIATIONS)
+    return f"""<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>{CSS}</style></head><body><div class="bg"></div>
+{wall()}
+<div style="position:absolute;inset:0;background:radial-gradient(75% 80% at 50% 48%,rgba(11,16,32,.90) 0%,rgba(11,16,32,.84) 55%,rgba(11,16,32,.62) 100%)"></div>
+<div class="aur" style="opacity:.4"></div>
+<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 140px 40px">
+ <div style="display:flex;align-items:center;gap:22px;font-family:'Plus Jakarta Sans';font-weight:800;font-size:72px;letter-spacing:.02em"><i style="width:40px;height:40px;border-radius:11px;transform:rotate(45deg);background:linear-gradient(95deg,#06c7f1,#2b5cff,#7c3aed,#ff3d81)"></i>BHA</div>
+ <h1 style="font-size:82px;line-height:1.08;margin-top:46px;max-width:1640px">Beyond Hierarchical Alignment</h1>
+ <div style="font-family:'Plus Jakarta Sans';font-weight:600;font-size:46px;line-height:1.2;letter-spacing:-.015em;margin-top:16px;color:rgba(255,255,255,.92)">Distilling Teacher Diversity for Brain Visual Decoding</div>
+ <div style="font-size:33px;font-weight:500;line-height:1.6;margin-top:64px">{"".join(person(a) for a in AUTHORS[:5])}<br>{"".join(person(a) for a in AUTHORS[5:])}</div>
+ <div style="font-size:25px;line-height:1.7;margin-top:40px;color:rgba(255,255,255,.78)">{aff}<br><span><sup style="font-size:.7em;margin-right:4px">†</sup>Corresponding authors</span></div>
+</div>
+<div class="mono" style="position:absolute;left:0;right:0;bottom:58px;text-align:center;font-size:23px;letter-spacing:.04em;color:rgba(255,255,255,.62)">arXiv:2611.36444 &nbsp;·&nbsp; ncclab-sustech.github.io/BHA-project-page</div>
+</body></html>"""
+
 BUILDERS = dict(hook=slide_hook, setup=slide_setup, prior=slide_prior, problem=slide_problem, world=slide_world, idea=slide_idea, retrieval=slide_retrieval, recon=slide_recon, qa=slide_qa, close=slide_close)
 
+def shoot(html, name, png):
+    p = os.path.join(HERE, "slides", name)
+    open(p, "w").write(html)
+    subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", f"--window-size={W},{H}", f"--force-device-scale-factor={SCALE}",
+                    "--virtual-time-budget=6000", f"--screenshot={png}", "file://" + p], check=True, capture_output=True)
+    print("rendered", png)
+
 def render():
+    shoot(slide_title(), "00-title.html", os.path.join(HERE, "frames", "00.png"))
     for i, s in enumerate(SLIDES):
-        html = BUILDERS[s["kind"]](s)
-        p = os.path.join(HERE, "slides", f"{i+1:02d}-{s['id']}.html")
-        open(p, "w").write(html)
-        png = os.path.join(HERE, "frames", f"{i+1:02d}.png")
-        subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--window-size=1920,1080", "--virtual-time-budget=6000", f"--screenshot={png}", "file://" + p], check=True, capture_output=True)
-        print("rendered", png)
-    shutil.copy(os.path.join(HERE, "frames", "01.png"), os.path.join(HERE, "video", "poster.png"))
+        shoot(BUILDERS[s["kind"]](s), f"{i+1:02d}-{s['id']}.html", os.path.join(HERE, "frames", f"{i+1:02d}.png"))
 
 # ---------------- tts ----------------
 def tts():
@@ -266,5 +308,56 @@ def assemble():
             f.write(f"{fmtv(c['start'])} --> {fmtv(c['end'])}\n{c['text']}\n\n")
     print("done", base, f"{tcur:.1f}s")
 
+# ---------------- picture over the recorded narration ----------------
+def picture():
+    """Title card, then the slides with a slow push-in, over audio/narration.m4a.
+
+    Each frame is resampled here from the 2x slide with a fractional crop box. ffmpeg's zoompan, used by
+    `assemble`, places its crop on whole (even) pixels, so the picture stands still and then jumps by
+    two pixels about once a second, which reads as jitter on text.
+    """
+    from PIL import Image
+    tl = json.load(open(os.path.join(HERE, "timeline.json")))
+    starts = [c["start"] for c in tl["chapters"]] + [tl["duration"]]
+    out = os.path.join(HERE, "video", "explainer.mp4")
+    ff = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+                           "-i", os.path.join(HERE, "audio", "narration.m4a"),
+                           "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-af", f"adelay={int(TITLE_HOLD * 1000)}:all=1",
+                           "-c:v", "libx264", "-preset", "slow", "-crf", "26", "-g", str(2 * FPS), "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
+                           "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", "-movflags", "+faststart", out], stdin=subprocess.PIPE)
+    black = Image.new("RGB", (W, H))
+    def put(frame, level):
+        ff.stdin.write((frame if level >= 1 else Image.blend(black, frame, max(level, 0.0))).tobytes())
+    # title card: fully visible from the first frame (it is what a shared clip shows), fades out into the first slide
+    card = Image.open(os.path.join(HERE, "frames", "00.png")).convert("RGB")
+    still = card.resize((W, H), Image.LANCZOS)
+    still.save(os.path.join(HERE, "video", "poster.jpg"), quality=90)
+    n = int(round(TITLE_HOLD * FPS))
+    for k in range(n):
+        put(still, (TITLE_HOLD - k / FPS) / FADE)
+    # slides: frame k of the narration belongs to the slide whose chapter contains its time
+    total, i, src = int(round(tl["duration"] * FPS)), -1, None
+    for k in range(total):
+        t = k / FPS
+        while i + 1 < len(SLIDES) and t >= starts[i + 1]:
+            i += 1; src = Image.open(os.path.join(HERE, "frames", f"{i+1:02d}.png")).convert("RGB"); print("slide", i + 1, flush=True)
+        tau, dur = t - starts[i], starts[i + 1] - starts[i]
+        # the first slide sits on the wall of pictures: a push-in would cut its outer tiles, so it stays still
+        z = 1 + (0 if SLIDES[i]["kind"] == "hook" else ZOOM) * tau / dur
+        w, h = src.width / z, src.height / z
+        box = ((src.width - w) / 2, (src.height - h) / 2, (src.width + w) / 2, (src.height + h) / 2)
+        put(src.resize((W, H), Image.LANCZOS, box=box), min(tau, dur - tau) / FADE)
+    ff.stdin.close()
+    assert ff.wait() == 0
+    cues = [dict(c, start=c["start"] + TITLE_HOLD, end=c["end"] + TITLE_HOLD) for c in tl["cues"]]
+    with open(os.path.join(HERE, "video", "explainer.srt"), "w") as f:
+        for j, c in enumerate(cues, 1):
+            f.write(f"{j}\n{fmt(c['start'])} --> {fmt(c['end'])}\n{c['text']}\n\n")
+    with open(os.path.join(HERE, "video", "explainer.vtt"), "w") as f:
+        f.write("WEBVTT\n\n")
+        for c in cues:
+            f.write(f"{fmtv(c['start'])} --> {fmtv(c['end'])}\n{c['text']}\n\n")
+    print("done", out, f"{TITLE_HOLD + tl['duration']:.1f}s")
+
 if __name__ == "__main__":
-    {"render": render, "tts": tts, "assemble": assemble}[sys.argv[1]]()
+    {"render": render, "tts": tts, "assemble": assemble, "picture": picture}[sys.argv[1]]()
