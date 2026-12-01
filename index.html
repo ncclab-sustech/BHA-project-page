@@ -15,13 +15,13 @@
     <meta property="og:title" content="BHA — See what the brain sees" />
     <meta property="og:description" content="Beyond Hierarchical Alignment: Distilling Teacher Diversity for Brain Visual Decoding. Images retrieved and reconstructed from EEG, MEG, fMRI and intracortical multi-unit activity. One architecture, four vision teachers, one model per kind of recording." />
     <meta property="og:url" content="https://ncclab-sustech.github.io/BHA-project-page/" />
-    <meta property="og:image" content="https://ncclab-sustech.github.io/BHA-project-page/assets/og.jpg?v=2" />
+    <meta property="og:image" content="https://ncclab-sustech.github.io/BHA-project-page/assets/og.jpg?v=3" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="BHA — See what the brain sees" />
     <meta name="twitter:description" content="Beyond Hierarchical Alignment: Distilling Teacher Diversity for Brain Visual Decoding." />
-    <meta name="twitter:image" content="https://ncclab-sustech.github.io/BHA-project-page/assets/og.jpg?v=2" />
+    <meta name="twitter:image" content="https://ncclab-sustech.github.io/BHA-project-page/assets/og.jpg?v=3" />
     <meta name="citation_title" content="Beyond Hierarchical Alignment: Distilling Teacher Diversity for Brain Visual Decoding" />
     <meta name="citation_author" content="Dongyang Li" />
     <meta name="citation_author" content="Peng Jiang" />
@@ -42,7 +42,7 @@
       href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css?v=16" />
+    <link rel="stylesheet" href="styles.css?v=17" />
   </head>
   <body>
     <nav class="nav" id="nav">
@@ -68,10 +68,17 @@
 
     <!-- ================= HERO ================= -->
     <header id="top" class="hero">
-      <video class="hero__video" autoplay muted loop playsinline poster="video/showreel_poster.jpg?v=3" aria-hidden="true">
-        <source src="video/showreel_sm.mp4?v=2" type="video/mp4" media="(max-width: 820px)" />
-        <source src="video/showreel.mp4?v=2" type="video/mp4" />
+      <!-- two loops, each a wall of complete tiles: the portrait one for portrait viewports -->
+      <video class="hero__video" autoplay muted loop playsinline poster="video/showreel_poster.jpg?v=4" aria-hidden="true">
+        <source src="video/showreel_tall.mp4?v=1" type="video/mp4" media="(max-aspect-ratio: 1/1)" />
+        <source src="video/showreel.mp4?v=3" type="video/mp4" />
       </video>
+      <script>
+        (function () {
+          var v = document.currentScript.previousElementSibling;
+          if (window.matchMedia && matchMedia("(max-aspect-ratio: 1/1)").matches) v.poster = "video/showreel_tall_poster.jpg?v=1";
+        })();
+      </script>
       <div class="hero__shade" aria-hidden="true"></div>
       <div class="hero__aurora" aria-hidden="true"></div>
       <div class="hero__content">
@@ -131,9 +138,9 @@
               <p data-i18n="expl.lede">Want the mechanism? A narrated walk-through in English: what we record, why brains and vision models describe one world, what the model learns from four teachers, what comes out, and what is still open. It was made before the fMRI and MUA experiments and covers EEG and MEG.</p>
             </div>
             <div class="player player--sm" id="player2">
-              <video id="film-video2" class="player__video" preload="none" playsinline controls poster="video/explainer_poster.jpg?v=2">
-                <source src="video/explainer.mp4?v=2" type="video/mp4" />
-                <track kind="subtitles" src="video/explainer.vtt" srclang="en" label="English" default />
+              <video id="film-video2" class="player__video" preload="none" playsinline controls poster="video/explainer_poster.jpg?v=3">
+                <source src="video/explainer.mp4?v=3" type="video/mp4" />
+                <track kind="subtitles" src="video/explainer.vtt?v=2" srclang="en" label="English" default />
               </video>
               <button type="button" class="player__btn" id="film-play2" aria-label="Play the explainer">
                 <span class="player__ring" aria-hidden="true"></span>
@@ -141,7 +148,7 @@
               </button>
               <div class="player__meta" aria-hidden="true">
                 <span class="player__tag">BHA · explainer</span>
-                <span class="player__dur" id="film-dur2">3:49</span>
+                <span class="player__dur" id="film-dur2">3:53</span>
               </div>
             </div>
           </div>
