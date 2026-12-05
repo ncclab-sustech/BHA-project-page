@@ -997,3 +997,10 @@ a.pb--line:hover {
     margin: 0 auto;
   }
 }
+
+/* BibTeX on a phone: small enough that the arXiv address stays on its own line */
+@media (max-width: 720px) {
+  .cite__pre {
+    font-size: 0.74rem;
+  }
+}
