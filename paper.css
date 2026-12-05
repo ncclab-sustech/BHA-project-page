@@ -505,7 +505,8 @@ a.pb--line:hover {
 }
 
 .pfig--narrow img[src*="paper_attribution"] {
-  max-width: 100%;
+  max-width: 540px;
+  margin: 0 auto;
 }
 
 @media (max-width: 760px) {
@@ -521,4 +522,9 @@ a.pb--line:hover {
     width: 660px;
     max-width: none;
   }
+}
+
+/* the three analysis figures share one reading width */
+#analysis .pfig {
+  max-width: 760px;
 }

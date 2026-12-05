@@ -274,7 +274,7 @@
 
   /* attribution */
   (function () {
-    var IM = ["bok_choy", "boat", "bonnet", "goose", "recorder", "snowshoe", "gondola", "pocketknife"], HAS = IM;
+    var IM = ["bonnet", "snowshoe", "gondola", "boat", "recorder", "bok_choy", "ostrich", "goose", "pocketknife", "chime"], HAS = IM;
     var GROUPS = ["openclip", "dfn", "mae", "dinov2l", "shared_fusion"], GLAB = { openclip: "OpenCLIP", dfn: "DFN-6", mae: "MAE-18", dinov2l: "DINOv2-12", shared_fusion: "Shared" };
     var picks = document.getElementById("rp-attr-picks"), row = document.getElementById("rp-attr"), ATTR = null;
     if (!picks || !row) return;
@@ -306,7 +306,7 @@
         b.innerHTML = HAS.indexOf(id) >= 0 ? '<img src="assets/insight/img/' + id + '.jpg" alt="' + id + '">' : "<b>" + id.replace(/_/g, " ") + "</b>";
         b.addEventListener("click", function () { render(id); }); picks.appendChild(b);
       });
-      render("bok_choy");
+      render("bonnet");
       var lg = document.createElement("div"); lg.className = "attr__legend"; lg.innerHTML = "<span>lowers match</span><i></i><span>raises match</span>"; row.parentNode.insertBefore(lg, row.nextSibling);
     });
   })();
