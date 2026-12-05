@@ -43,7 +43,7 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="styles.css?v=17" />
-    <link rel="stylesheet" href="paper.css?v=1" />
+    <link rel="stylesheet" href="paper.css?v=2" />
   </head>
   <body>
     <nav class="nav nav--plain" id="nav">
@@ -156,7 +156,7 @@
       <section id="method" class="sec sec--soft">
         <div class="wrap wrap--mid">
           <h2 class="h2" data-i18n="met.title">Method</h2>
-          <figure class="pfig"><img src="assets/home/framework.webp" width="1800" height="1614" loading="lazy" alt="BHA framework: the BrainViT encoder, two-stage multi-teacher distillation with routed teacher experts and a shared expert, and reconstruction through semantic and spatial adapters into a frozen generator" /></figure>
+          <figure class="pfig"><img src="assets/home/paper_framework.webp" width="2400" height="989" loading="lazy" alt="BHA framework: the BrainViT encoder, two-stage multi-teacher distillation with routed teacher experts and a shared expert, and reconstruction through semantic and spatial adapters into a frozen generator" /></figure>
           <ul class="plist">
             <li data-i18n-html="met.s1"><b>Stage 1.</b> The brain encoder (BrainViT) and a fused visual target are trained together against four frozen teachers: OpenCLIP ViT-H/14, DFN, MAE and DINOv2.</li>
             <li data-i18n-html="met.s2"><b>Stage 2.</b> The backbone is frozen and each teacher gets its own read-out. At test time a learned gate and learned teacher weights combine the shared score with the four teacher scores.</li>
@@ -171,9 +171,9 @@
         <div class="wrap wrap--mid">
           <h2 class="h2" data-i18n="ana.title">What each teacher reads</h2>
           <p class="plede" data-i18n="ana.lede">Because the four read-outs stay separate, they can be compared. Three findings from the paper; the technical report has the interactive versions.</p>
-          <figure class="pfig">
-            <img src="assets/home/fig_attr.webp" width="1900" height="479" loading="lazy" alt="Occlusion maps for one test image under the four teacher experts and the shared expert" />
-            <figcaption data-i18n-html="ana.c1"><b>Same picture, opposite votes.</b> Occluding a patch and measuring the change in each expert’s match score: for the bok choy, the DFN and MAE experts gain from the leaves while the OpenCLIP expert is pulled down by them. This is why BHA composes expert scores instead of averaging features.</figcaption>
+          <figure class="pfig pfig--narrow">
+            <img src="assets/home/paper_attribution.webp" width="1068" height="1152" loading="lazy" alt="Occlusion maps for seven test images under the four teacher experts and the shared expert" />
+            <figcaption data-i18n-html="ana.c1"><b>Same picture, opposite votes.</b> Each row is one test image; the columns are the four teacher read-outs and the shared expert, averaged over ten participants. Red regions raise the brain–image match and blue regions lower it (colour is a percentile within each map). For the recorder, the goose and the chime, OpenCLIP and DFN gain from the object while MAE loses from the same region. This is why BHA composes expert scores instead of averaging features.</figcaption>
           </figure>
           <figure class="pfig pfig--narrow">
             <img src="assets/home/fig_align.webp" width="1440" height="416" loading="lazy" alt="Brain-image cosine similarity for each teacher before and after a brain-trained adapter" />
@@ -361,7 +361,7 @@
       </div>
     </footer>
 
-    <script src="i18n.js?v=22"></script>
+    <script src="i18n.js?v=23"></script>
     <script src="script.js?v=14" defer></script>
   </body>
 </html>

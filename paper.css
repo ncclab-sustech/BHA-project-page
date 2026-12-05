@@ -467,3 +467,16 @@ a.pb--line:hover {
 .cite__pre {
   font-size: 0.82rem;
 }
+
+/* figures taken from the paper keep their own white margin: no frame */
+.pfig img[src*="paper_"] {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  mix-blend-mode: multiply;
+}
+
+.pfig--narrow img[src*="paper_attribution"] {
+  max-width: 640px;
+  margin: 0 auto;
+}
