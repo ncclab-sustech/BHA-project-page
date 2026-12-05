@@ -3429,3 +3429,42 @@ html[lang^="zh"] .h2 {
   color: var(--muted);
   font-size: 0.95rem;
 }
+
+/* ---------- BibTeX: one field per line, wrapped with a hanging indent ----------
+   The entry is written with one logical line per field, so the copied text is clean.
+   The browser wraps a long field under its own value; author names never split. */
+.paper__cite {
+  container-type: inline-size;
+}
+
+.cite__pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 2;
+}
+
+.bib__f {
+  display: block;
+  padding-left: 4ch;
+  text-indent: -4ch;
+}
+
+.bib__n {
+  white-space: nowrap;
+}
+
+/* padding that lines up the equals signs: only where the block is wide enough */
+.bib__p {
+  display: none;
+}
+
+@container (min-width: 640px) {
+  .bib__p {
+    display: inline;
+  }
+  .bib__f {
+    padding-left: 19ch;
+    text-indent: -19ch;
+    text-wrap: balance;
+  }
+}
