@@ -912,3 +912,18 @@ a.pb--line:hover {
 .vid figcaption {
   text-wrap: balance;
 }
+
+/* author names that link to a homepage */
+.ph__authors a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--line-2);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  transition: color 0.15s, text-decoration-color 0.15s;
+}
+
+.ph__authors a:hover {
+  color: var(--link);
+  text-decoration-color: currentColor;
+}
