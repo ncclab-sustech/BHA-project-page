@@ -572,7 +572,7 @@
           <p>If the student outputs are so correlated, do the readouts simply do the same thing? No. Occluding image patches and measuring the change in each expert's match score shows that experts with near-identical geometry can disagree about the sign of a region's contribution.</p>
           <figure class="rp-fig rp-wide">
             <div id="rp-attr-picks" class="attr__picks"></div><div id="rp-attr" class="attr__row"></div>
-            <figcaption><b>Figure 17. Occlusion attribution of each expert's match score.</b> Ten-participant mean maps, 16×16 patches, signed within-map percentiles. For the bok choy, the MAE and DFN experts draw their support from the leaves and the shared expert agrees, while the OpenCLIP expert is pulled down by most of the same leaves; DINOv2 splits the image between the two signs. For the bonnet, OpenCLIP and DFN raise the match from the hat while MAE and DINOv2 lower it from the same pixels. Similar embedding geometry does not imply interchangeable matching functions.</figcaption>
+            <figcaption><b>Figure 17. Occlusion attribution of each expert's match score.</b> Ten-participant mean maps, 16×16 patches, masked regions filled with the image's mean colour, signed within-map percentiles; the ten images are those of the paper's two attribution figures. For the bonnet, OpenCLIP and DFN raise the match from the hat and the shared expert agrees, while MAE and DINOv2 lower it from the same pixels. For the recorder, the goose and the chime, MAE again lowers the match from the object that OpenCLIP and DFN raise it from. Similar embedding geometry does not imply interchangeable matching functions.</figcaption>
           </figure>
 
           <h3 id="s8-4">9.4 Concept-selective units</h3>
@@ -692,6 +692,6 @@
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
-    <script src="report.js?v=12" defer></script>
+    <script src="report.js?v=13" defer></script>
   </body>
 </html>
