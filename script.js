@@ -1092,6 +1092,49 @@
     if (I18N && I18N.onChange) I18N.onChange(function () { renderAttr(curAttr); renderUnits(); renderTemporal(); renderOcc(); renderExp(); });
   })();
 
+  /* ---------- project page: gallery of the four recordings ---------- */
+  (function () {
+    var tg = document.getElementById("tg");
+    if (!tg) return;
+    var tabs = tg.querySelectorAll(".tg__tab"), panels = tg.querySelectorAll(".tg__panel"), cur = 0, timer = null, touched = false;
+    function show(i) {
+      cur = i;
+      tabs.forEach(function (b, k) { b.classList.toggle("is-active", k === i); b.setAttribute("aria-selected", k === i ? "true" : "false"); });
+      panels.forEach(function (p, k) { p.hidden = k !== i; p.classList.toggle("is-active", k === i); });
+    }
+    tabs.forEach(function (b, i) {
+      b.addEventListener("click", function () { touched = true; clearInterval(timer); show(i); });
+      b.addEventListener("keydown", function (e) {
+        var d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (!d) return;
+        e.preventDefault(); touched = true; clearInterval(timer);
+        var n = (i + d + tabs.length) % tabs.length; show(n); tabs[n].focus();
+      });
+    });
+    // fetch the other recordings once the page is idle, then step through them until someone picks a tab
+    window.addEventListener("load", function () {
+      tg.querySelectorAll('img[loading="lazy"]').forEach(function (im) { var pre = new Image(); pre.src = im.src; });
+      if (reduced) return;
+      timer = setInterval(function () {
+        if (touched || document.hidden || tg.matches(":hover")) return;
+        var r = tg.getBoundingClientRect();
+        if (r.bottom > 0 && r.top < window.innerHeight) show((cur + 1) % tabs.length);
+      }, 4200);
+    });
+  })();
+
+  /* ---------- figures that scroll sideways on a phone: fade the edge while there is more to see ---------- */
+  (function () {
+    var boxes = document.querySelectorAll(".ptab__scroll");
+    if (!boxes.length) return;
+    function mark(b) { b.classList.toggle("is-more", b.scrollWidth - b.clientWidth - b.scrollLeft > 6); }
+    function all() { boxes.forEach(mark); }
+    boxes.forEach(function (b) { b.addEventListener("scroll", function () { mark(b); }, { passive: true }); });
+    window.addEventListener("resize", all); window.addEventListener("load", all);
+    document.querySelectorAll("details.more").forEach(function (d) { d.addEventListener("toggle", all); });
+    all();
+  })();
+
   /* ---------- copy BibTeX ---------- */
   var copyBtn = document.getElementById("cite-copy"), bib = document.getElementById("cite-bib");
   if (copyBtn && bib) {
