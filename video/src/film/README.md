@@ -15,6 +15,12 @@ come from the narration timeline (`../timeline.json`, `../audio/tts_manifest.jso
 
 # Brand film (`brand4.html`, current)
 
+Revision of 2026-12-05 (same timeline and audio): the four-teacher beat at 60–66 s shows the
+bonnet of the paper's main attribution figure with the mean-colour occlusion maps of
+`assets/insight/attribution_maps.json` (OpenCLIP and DFN raise the match from the hat, MAE and
+DINOv2 lower it). It used the bok choy with blur-occlusion maps before, which the paper does not
+report.
+
 Revision of 2026-11-26 (same 103 s timeline and cue, so the published audio track is reused):
 every background mosaic now draws from the 200 THINGS-EEG2 test images in `assets/test200`
 without repeats (128 distinct pictures in the ten-thousand-pictures beat, all 200 behind the

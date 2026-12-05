@@ -528,3 +528,387 @@ a.pb--line:hover {
 #analysis .pfig {
   max-width: 760px;
 }
+
+/* ---------- link buttons with icons ---------- */
+.pb {
+  gap: 0.45rem;
+}
+
+.pb svg {
+  width: 1.05em;
+  height: 1.05em;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- gallery of the four recordings ---------- */
+.tg {
+  border: 1px solid var(--line-2);
+  border-radius: 14px;
+  padding: 0.9rem 1rem 1rem;
+  background: #fff;
+}
+
+.tg__tabs {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.9rem;
+}
+
+.tg__tab {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  padding: 0.42rem 0.95rem;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.9rem;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.tg__tab b {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.tg__tab span {
+  font-size: 0.82em;
+}
+
+.tg__tab.is-active {
+  background: #24262e;
+  border-color: #24262e;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.tg__tab.is-active b {
+  color: #fff;
+}
+
+.tg__panel {
+  display: grid;
+  grid-template-columns: 1.3rem minmax(0, 1fr);
+  gap: 5px 0.5rem;
+  align-items: stretch;
+}
+
+.tg__panel[hidden] {
+  display: none;
+}
+
+.tg__lab {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  text-align: center;
+  font-size: 0.74rem;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.tg__lab--out {
+  color: var(--g1);
+  font-weight: 600;
+}
+
+.tg__row {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.tg__row img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 6px;
+  background: var(--bg-soft);
+}
+
+.tg__cap {
+  max-width: 860px;
+  margin: 0.8rem auto 0;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--muted);
+  text-align: center;
+}
+
+@media (max-width: 760px) {
+  .tg {
+    padding: 0.7rem 0.6rem 0.75rem;
+    border-radius: 10px;
+  }
+  .tg__tab {
+    padding: 0.36rem 0.7rem;
+    font-size: 0.84rem;
+  }
+  .tg__tab span {
+    display: none;
+  }
+  /* four pairs across on a phone: the first four of each row */
+  .tg__row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .tg__row img:nth-child(n + 5) {
+    display: none;
+  }
+  .tg__cap {
+    text-align: left;
+    font-size: 0.86rem;
+  }
+}
+
+/* ================= round 2 ================= */
+/* One text face for labels on this page: the monospaced face is kept for the BibTeX entry only. */
+:root {
+  --mono: "Inter", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.demo__lbl,
+.demo__pickhead b,
+.cite__head,
+.ack__t,
+.more summary {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.demo__lbl,
+.demo__pickhead,
+.demo__fact {
+  font-size: 0.8rem;
+}
+
+.demo__lbl {
+  font-weight: 500;
+}
+
+.demo__lbl--out {
+  font-weight: 600;
+}
+
+.mod span {
+  font-size: 0.74rem;
+  letter-spacing: 0;
+}
+
+.demo__more {
+  margin-top: 1.1rem;
+  font-size: 0.95rem;
+}
+
+.demo__more a {
+  color: var(--link);
+}
+
+.sec--decoder {
+  padding-bottom: 2.8rem;
+}
+
+/* tables and the gallery are typeset on the page, not pasted as white boxes on the grey band */
+.ptab img,
+.pfig img[src*="recon_gallery"] {
+  background: none;
+  mix-blend-mode: multiply;
+}
+
+/* the appendix tables open from a button */
+#results .more {
+  margin: 0 0 1.8rem;
+  border-top: 0;
+  text-align: center;
+}
+
+#results .more summary {
+  display: inline-flex;
+  padding: 0.5rem 1.1rem;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 0.92rem;
+  font-weight: 500;
+  gap: 0.5rem;
+}
+
+#results .more summary:hover {
+  border-color: var(--ink-2);
+}
+
+#results .more summary::before {
+  color: var(--muted);
+  line-height: 1;
+}
+
+#results .more .pfig {
+  text-align: left;
+}
+
+#results .more .pfig:first-of-type {
+  margin-top: 1.8rem;
+}
+
+#results .more .pfig:last-of-type {
+  margin-bottom: 0.4rem;
+}
+
+/* videos: no gradient frame */
+.vid .player::before {
+  display: none;
+}
+
+/* BibTeX: a light block like the rest of the page */
+.paper--solo .paper__cite {
+  background: #fff;
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+}
+
+.paper--solo .cite__head {
+  padding: 0.6rem 0.7rem 0.6rem 1.2rem;
+  border-bottom-color: var(--line);
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.paper--solo .cite__copy {
+  color: var(--ink);
+  background: var(--bg-soft);
+  border-color: var(--line-2);
+  font-size: 0.84rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.paper--solo .cite__copy:hover,
+.paper--solo .cite__copy.is-done {
+  background: #e9ecf2;
+}
+
+.paper--solo .cite__pre {
+  padding: 1.1rem 1.2rem 1.2rem;
+  font-family: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  color: var(--ink-2);
+}
+
+.ack {
+  margin-top: 2.2rem;
+}
+
+.ack__t {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.ack__list a {
+  font-size: 0.82rem;
+}
+
+.foot {
+  padding: 1.6rem 0 2rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+/* anchors land below the sticky bar */
+.sec,
+.ph {
+  scroll-margin-top: 3.2rem;
+}
+
+@media (max-width: 760px) {
+  .ph__title {
+    font-size: 1.36rem;
+    line-height: 1.22;
+  }
+  .ph__name {
+    font-size: 2em;
+    margin-bottom: 0.4rem;
+  }
+  .ph__links {
+    gap: 0.4rem;
+    margin-top: 1.1rem;
+  }
+  .pb {
+    gap: 0.32rem;
+    padding: 0.4rem 0.78rem;
+    font-size: 0.84rem;
+  }
+  /* labels above the rows: a rotated label has no room beside four tiles */
+  .tg__panel {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .tg__lab {
+    writing-mode: horizontal-tb;
+    transform: none;
+    text-align: left;
+    line-height: 1.3;
+  }
+  .tg__lab--out {
+    margin-top: 0.25rem;
+  }
+  .tldr {
+    font-size: 0.98rem;
+    padding: 0.8rem 0.95rem;
+  }
+  .ack {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ================= round 3 ================= */
+.ptab__scroll.is-more {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 34px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 34px), transparent);
+}
+
+@media (max-width: 760px) {
+  /* figures whose lettering cannot be read at phone width scroll sideways, like the tables */
+  .pfig--method .pscroll img {
+    width: 800px;
+    max-width: none;
+  }
+  #analysis .pscroll img {
+    width: 620px;
+    max-width: none;
+  }
+}
+
+/* authors and affiliations wrap as balanced lines instead of leaving one name alone */
+.ph__in {
+  max-width: 1080px;
+}
+
+.ph__authors,
+.ph__affil {
+  display: block;
+  text-wrap: balance;
+}
+
+.ph__authors > span,
+.ph__affil > span {
+  display: inline-block;
+  margin: 0 0.62rem;
+}
+
+.tg__cap,
+.lede,
+.plede,
+.vid figcaption {
+  text-wrap: balance;
+}

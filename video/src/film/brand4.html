@@ -237,10 +237,11 @@ scene(T,8,r=>{
 T+=8;
 // S9 four teachers (60–66)
 scene(T,6,r=>{
-  const img=imgBox('bok_choy','gt',{left:120,top:150,width:560,height:560,opacity:0});r.appendChild(img);
-  const names=[['openclip','OpenCLIP','↓'],['dfn','DFN','↑'],['mae','MAE','↑'],['dinov2l','DINOv2','±']];
-  const A=ATTR&&ATTR.bok_choy;
-  const leg=el('div','lab','↑ raises the match · ↓ lowers it · ± both, from the same leaves',{left:800,top:440,opacity:0,fontSize:'16px',color:'rgba(244,239,230,.6)'});r.appendChild(leg);
+  // the bonnet of the paper's main attribution figure: mean-colour occlusion, ten-participant mean maps
+  const img=imgBox('bok_choy','gt',{left:120,top:150,width:560,height:560,opacity:0});img.querySelector('img').src=INS+'/bonnet.jpg';r.appendChild(img);
+  const names=[['openclip','OpenCLIP','↑'],['dfn','DFN','↑'],['mae','MAE','↓'],['dinov2l','DINOv2','↓']];
+  const A=ATTR&&ATTR.bonnet;
+  const leg=el('div','lab','↑ raises the match · ↓ lowers it · from the same hat',{left:800,top:440,opacity:0,fontSize:'16px',color:'rgba(244,239,230,.6)'});r.appendChild(leg);
   const tiles=names.map(([g,n,d],i)=>{const x=800+i*262,y=150;const m=el('div','map','',{left:x,top:y,width:236,height:236,opacity:0});const cv=document.createElement('canvas');cv.width=160;cv.height=160;m.appendChild(cv);if(A)drawMap(cv,A.maps[A.groups.indexOf(g)]);r.appendChild(m);const c=callout(r,x-10,y-10,256,256,`<b>${n}</b> · ${d}`,'below');return{m,c};});
   const ic=callout(r,108,138,584,584,'the same picture · <b>four teachers</b>','below');
   const h=words(r,'Four ways of _seeing.','ser',{top:500,left:800,right:'auto',width:1100,textAlign:'left',fontSize:'96px'});
