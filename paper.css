@@ -480,3 +480,45 @@ a.pb--line:hover {
   max-width: 640px;
   margin: 0 auto;
 }
+
+/* tables and galleries taken from the paper */
+.ptab img,
+.pfig img[src*="recon_gallery"] {
+  border: 0;
+  border-radius: 0;
+}
+
+.ptab__scroll {
+  overflow-x: auto;
+}
+
+.ptab.pfig--narrow {
+  max-width: 620px;
+}
+
+#results .more {
+  margin: 0.4rem 0 2rem;
+}
+
+#results .more .pfig:first-of-type {
+  margin-top: 1.2rem;
+}
+
+.pfig--narrow img[src*="paper_attribution"] {
+  max-width: 100%;
+}
+
+@media (max-width: 760px) {
+  /* a table that is squeezed to phone width cannot be read: let it scroll sideways instead */
+  .ptab .ptab__scroll img {
+    width: 720px;
+    max-width: none;
+  }
+  .ptab.pfig--narrow .ptab__scroll img {
+    width: 520px;
+  }
+  .ptab__scroll img[src*="recon_gallery"] {
+    width: 660px;
+    max-width: none;
+  }
+}
