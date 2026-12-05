@@ -1,0 +1,469 @@
+/* BHA home page: paper-first layout.
+   Loaded after styles.css. The shape follows what widely shared project pages have in common:
+   white page, paper title and authors first, link buttons, a looping teaser, abstract, then
+   demo, method, analysis, results, video and BibTeX in plain centred sections. */
+
+:root {
+  --bg: #ffffff;
+  --bg-soft: #f6f7f9;
+  --link: #1a5fd0;
+}
+
+body {
+  background: #fff;
+  font-size: 16.5px;
+}
+
+/* no entrance animation, no gradient lettering */
+.reveal {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+.grad {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: inherit;
+  animation: none;
+}
+
+.wrap--mid {
+  max-width: 1040px;
+}
+
+.wrap--text {
+  max-width: 800px;
+}
+
+/* ---------- top bar ---------- */
+.nav.nav--plain,
+.nav.nav--plain.is-scrolled {
+  position: sticky;
+  top: 0;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink);
+  padding: 0.7rem 1.5rem;
+  box-shadow: none;
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(10px);
+}
+
+.nav--plain .nav__brand {
+  font-size: 1rem;
+}
+
+.nav--plain .nav__logo {
+  box-shadow: none;
+}
+
+.nav--plain .nav__links {
+  gap: 1.5rem;
+  font-size: 0.9rem;
+}
+
+.nav--plain .nav__links a {
+  opacity: 1;
+  color: var(--muted);
+}
+
+.nav--plain .nav__links a:hover {
+  color: var(--ink);
+}
+
+.nav--plain .lang {
+  opacity: 1;
+  border-color: var(--line-2);
+}
+
+.nav--plain .lang__btn.is-active {
+  background: var(--ink);
+  color: #fff;
+}
+
+/* ---------- title block ---------- */
+.ph {
+  padding: 3.4rem 1.5rem 1.6rem;
+  text-align: center;
+}
+
+.ph__in {
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+.ph__title {
+  margin: 0 0 1.3rem;
+  font-family: var(--head);
+  font-weight: 700;
+  font-size: clamp(1.7rem, 3.5vw, 2.7rem);
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.ph__name {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 800;
+  font-size: 1.7em;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  color: var(--g1);
+}
+
+.ph__title {
+  font-weight: 600;
+}
+
+.ph__authors {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.15rem 1.25rem;
+  margin: 0;
+  font-size: 1.08rem;
+  color: var(--ink);
+}
+
+.ph__authors span,
+.ph__affil > span {
+  white-space: nowrap;
+}
+
+.ph__authors sup,
+.ph__affil sup {
+  font-size: 0.66em;
+  color: var(--muted);
+  margin-left: 0.1em;
+}
+
+.ph__affil {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.1rem 1.25rem;
+  margin: 0.6rem 0 0;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+.ph__affil sup {
+  margin: 0 0.2em 0 0;
+}
+
+.ph__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.55rem;
+  margin-top: 1.5rem;
+}
+
+.pb {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.5rem 1.05rem;
+  border-radius: 999px;
+  background: #24262e;
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.2;
+  transition: background 0.15s;
+}
+
+a.pb:hover {
+  background: #000;
+}
+
+.pb--soon {
+  background: none;
+  color: var(--muted);
+  border: 1px dashed var(--line-2);
+}
+
+/* ---------- teaser ---------- */
+.teaser {
+  padding: 0.6rem 0 2.6rem;
+}
+
+.teaser__video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  background: #0b0b0f;
+}
+
+.tldr {
+  max-width: 860px;
+  margin: 1.5rem auto 0;
+  padding: 0.95rem 1.2rem;
+  border-left: 3px solid var(--g1);
+  border-radius: 0 10px 10px 0;
+  background: #f3f6fd;
+  font-size: 1.04rem;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+.tldr b {
+  color: var(--ink);
+}
+
+/* ---------- sections ---------- */
+.sec,
+.sec--film,
+.sec--paper {
+  padding: 3.2rem 0;
+}
+
+.sec--soft {
+  background: var(--bg-soft);
+}
+
+.h2,
+html[lang^="zh"] .h2 {
+  margin: 0 0 1.4rem;
+  text-align: center;
+  font-family: var(--head);
+  font-weight: 700;
+  font-size: 1.85rem;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.sec__head {
+  max-width: 800px;
+  margin: 0 auto 1.8rem;
+  text-align: center;
+}
+
+.sec__head .h2 {
+  margin-bottom: 0.9rem;
+}
+
+.lede,
+.plede {
+  margin: 0 auto;
+  max-width: 800px;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--muted);
+  text-align: center;
+}
+
+.plede {
+  margin-bottom: 1.8rem;
+}
+
+.abs {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--ink-2);
+  text-align: justify;
+  hyphens: auto;
+}
+
+/* demo card: flatter on a white page */
+.demo {
+  box-shadow: none;
+  border-color: var(--line-2);
+  border-radius: 16px;
+}
+
+.demo__more {
+  text-align: center;
+}
+
+.demo__more a,
+.pmore a,
+.abs a {
+  color: var(--link);
+}
+
+.wall {
+  margin-top: 1.6rem;
+}
+
+/* ---------- figures ---------- */
+.pfig {
+  margin: 0 auto 2.2rem;
+}
+
+.pfig img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.pfig--narrow {
+  max-width: 760px;
+}
+
+.pfig figcaption,
+.vid figcaption {
+  max-width: 800px;
+  margin: 0.8rem auto 0;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.pfig figcaption b {
+  color: var(--ink);
+}
+
+.plist {
+  max-width: 800px;
+  margin: 0 auto;
+  padding-left: 1.2rem;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+.plist li {
+  margin-bottom: 0.5rem;
+}
+
+.pmore {
+  margin: 0;
+  text-align: center;
+  font-size: 0.98rem;
+}
+
+.pmore a:hover,
+.demo__more a:hover {
+  text-decoration: underline;
+}
+
+/* ---------- results ---------- */
+.big__same {
+  max-width: 800px;
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
+}
+
+.bars,
+.mini {
+  box-shadow: none;
+  border: 1px solid var(--line-2);
+}
+
+/* ---------- video ---------- */
+.vids {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.6rem;
+}
+
+.vid {
+  margin: 0;
+}
+
+.vid .player {
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+.vid figcaption {
+  text-align: center;
+}
+
+/* ---------- BibTeX and acknowledgements ---------- */
+.paper.paper--solo {
+  display: block;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.paper--solo .paper__cite {
+  box-shadow: none;
+}
+
+.ack {
+  max-width: 800px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.foot {
+  background: #fff;
+}
+
+@media (max-width: 760px) {
+  body {
+    font-size: 16px;
+  }
+  .ph {
+    padding: 2.2rem 1.1rem 1.2rem;
+  }
+  .ph__authors {
+    font-size: 0.98rem;
+    gap: 0.1rem 0.9rem;
+  }
+  .ph__affil {
+    font-size: 0.86rem;
+  }
+  .pb {
+    font-size: 0.9rem;
+    padding: 0.45rem 0.9rem;
+  }
+  .teaser__video {
+    border-radius: 8px;
+  }
+  .sec,
+  .sec--film,
+  .sec--paper {
+    padding: 2.4rem 0;
+  }
+  .h2,
+  html[lang^="zh"] .h2 {
+    font-size: 1.5rem;
+  }
+  .abs {
+    text-align: left;
+  }
+  .vids {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pb--line {
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid var(--line-2);
+}
+
+a.pb--line:hover {
+  background: var(--bg-soft);
+}
+
+/* quieter leftovers from the launch styling */
+.abs {
+  text-align: left;
+  hyphens: manual;
+}
+
+.recon__text h3 {
+  font-size: 1.3rem;
+  letter-spacing: -0.01em;
+}
+
+#results .btn--grad {
+  background: #24262e;
+  box-shadow: none;
+  font-size: 0.95rem;
+  padding: 0.6rem 1.1rem;
+}
+
+.cite__pre {
+  font-size: 0.82rem;
+}
