@@ -106,7 +106,7 @@
               <span class="tg__lab tg__lab--out" data-i18n="tg.dec">Decoded</span><div class="tg__row"><img src="assets/home/t/mua_hippopotamus_gen0.jpg" width="240" height="240" alt="hippopotamus, decoded from MUA" loading="lazy" /><img src="assets/home/t/mua_bike_gen0.jpg" width="240" height="240" alt="bike, decoded from MUA" loading="lazy" /><img src="assets/home/t/mua_ferris_wheel_gen0.jpg" width="240" height="240" alt="ferris wheel, decoded from MUA" loading="lazy" /><img src="assets/home/t/mua_horse_gen0.jpg" width="240" height="240" alt="horse, decoded from MUA" loading="lazy" /><img src="assets/home/t/mua_grape_gen0.jpg" width="240" height="240" alt="grape, decoded from MUA" loading="lazy" /><img src="assets/home/t/mua_kimono_gen0.jpg" width="240" height="240" alt="kimono, decoded from MUA" loading="lazy" /><img src="assets/home/t/mua_boat_gen0.jpg" width="240" height="240" alt="boat, decoded from MUA" loading="lazy" /><img src="assets/home/t/mua_monkey_gen0.jpg" width="240" height="240" alt="monkey, decoded from MUA" loading="lazy" /></div>
             </div>
           </div>
-          <p class="tg__cap" data-i18n="tg.cap">Held-out test images (top rows) and the first image BHA generates from the recording made while each was viewed (bottom rows). The same architecture and recipe for all four recordings, with a separate model for each; examples chosen by hand.</p>
+          <p class="tg__cap" data-i18n="tg.cap">Held-out test images (top rows) and an image BHA generates from the recording made while each was viewed (bottom rows). The same architecture and recipe for all four recordings, with a separate model for each. Examples are chosen by hand; for EEG, so are the participant and the sample shown for each image.</p>
           <p class="tldr"><b>TL;DR</b> <span data-i18n="ph.tldr">BHA distils four vision models (OpenCLIP, DFN, MAE, DINOv2) into one brain encoder and keeps a read-out for each of them instead of fusing them into a single target. Composing their matching scores retrieves and reconstructs the picture a person is looking at from EEG, MEG, fMRI or multi-unit recordings, and each read-out shows which visual representation the brain signal carries, where and when.</span></p>
         </div>
       </section>
@@ -205,7 +205,7 @@
           <h2 class="h2" data-i18n="res.ptitle">Results</h2>
           <figure class="pfig">
             <div class="ptab__scroll"><img src="assets/home/recon_gallery.jpg" width="2000" height="793" loading="lazy" alt="Twenty test images a participant saw and the images BHA reconstructs from the EEG recorded while they looked at them" /></div>
-            <figcaption data-i18n-html="res.c0"><b>Reconstructions from EEG.</b> Twenty THINGS-EEG2 test images (rows “Seen”) and the first of three samples BHA generates from the EEG response to each (rows “Decoded from EEG”). The generator is a frozen SDXL-Turbo.</figcaption>
+            <figcaption data-i18n-html="res.c0"><b>Reconstructions from EEG.</b> Twenty THINGS-EEG2 test images (rows “Seen”) and one of the three samples BHA generates from the EEG response to each (rows “Decoded from EEG”). Images, participant and sample are chosen by hand; the participant differs from image to image. The generator is a frozen SDXL-Turbo.</figcaption>
           </figure>
           <figure class="pfig ptab">
             <div class="ptab__scroll"><img src="assets/home/table1.webp" width="1502" height="560" loading="lazy" alt="Table 1 of the paper: 200-way retrieval accuracy on THINGS-EEG2 and THINGS-MEG for BHA and nine earlier methods" /></div>
@@ -312,7 +312,7 @@
       </div>
     </footer>
 
-    <script src="i18n.js?v=28"></script>
+    <script src="i18n.js?v=29"></script>
     <script src="script.js?v=18" defer></script>
   </body>
 </html>
