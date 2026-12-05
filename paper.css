@@ -927,3 +927,73 @@ a.pb--line:hover {
   color: var(--link);
   text-decoration-color: currentColor;
 }
+
+/* ================= one column =================
+   Every block of the page (gallery, demo, figures, tables, videos, captions, lists, BibTeX)
+   shares the same left and right edge. Only running text set as a centred paragraph
+   (abstract, section introductions) is narrower, for line length. */
+:root {
+  --col: 960px;
+  --measure: 760px;
+}
+
+.wrap,
+.wrap--mid,
+.wrap--text {
+  max-width: calc(var(--col) + 3rem);
+}
+
+.tldr,
+.tg__cap,
+.plist,
+.pfig,
+.pfig--narrow,
+#analysis .pfig,
+.pfig figcaption,
+.vid figcaption,
+.paper.paper--solo,
+.ack {
+  max-width: none;
+}
+
+.abs,
+.lede,
+.plede,
+.sec__head {
+  max-width: var(--measure);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* the narrow appendix table keeps the lettering size of the other tables */
+.ptab.pfig--narrow {
+  max-width: 620px;
+}
+
+/* attribution maps: figure at its reading size on the left, its caption beside it */
+.pfig--side {
+  display: grid;
+  grid-template-columns: minmax(0, 540px) minmax(0, 1fr);
+  gap: 2.2rem;
+  align-items: center;
+}
+
+.pfig--side img {
+  max-width: none;
+  margin: 0;
+}
+
+.pfig--side figcaption {
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .pfig--side {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.8rem;
+  }
+  .pfig--side img {
+    max-width: 540px;
+    margin: 0 auto;
+  }
+}
