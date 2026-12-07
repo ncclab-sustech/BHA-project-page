@@ -1146,3 +1146,152 @@ a.pb--line:hover {
     transform: none;
   }
 }
+
+/* ================= decoded tiles replay their generation =================
+   A decoded tile that has a strip of its earlier states (the latent predicted from the recording,
+   the noised start, and the generator's estimate of the image after its first and second denoising
+   step) stacks them over
+   the final picture. They dissolve one after another, so the tile goes through the same steps the
+   generator went through. The line under the row names the state being shown. Tiles without a
+   strip keep the plain unveiling above. */
+.tg__st {
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+  background-size: 400% 100%;
+  background-position: calc(var(--k) * 100% / 3) 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tg__steps {
+  display: none;
+  grid-column: -2 / -1;
+  margin: 0.35rem 0 0;
+  padding: 0;
+  list-style: none;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.5rem;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.tg--steps .tg__steps {
+  display: flex;
+}
+
+/* the sentence about the replay is only there when the replay is */
+.tg__cap-steps {
+  display: none;
+}
+
+.tg--steps + .tg__cap .tg__cap-steps {
+  display: inline;
+}
+
+.tg__steps li + li::before {
+  content: "→";
+  margin-right: 0.5rem;
+  opacity: 0.55;
+}
+
+.tg__steps li:last-child {
+  color: var(--g1);
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* the final picture waits underneath, the cell comes in as a whole */
+  .tg__panel.is-play .tg__row--out .has-steps img {
+    -webkit-mask-image: none;
+    mask-image: none;
+    animation: none;
+  }
+
+  .tg__panel.is-play .tg__row--out .has-steps {
+    animation: tg-cell 0.3s ease both;
+    animation-delay: calc(520ms + var(--i) * 40ms);
+  }
+
+  .tg__panel.is-play .tg__row--out .has-steps .tg__st {
+    animation: tg-st 0.26s ease both;
+    animation-delay: calc(520ms + 480ms + var(--i) * 40ms + var(--k) * 360ms);
+  }
+
+  /* point at a pair: its decoded tile goes through the steps again */
+  .tg__cell.is-replay .tg__st {
+    animation: tg-st 0.26s ease both;
+    animation-delay: calc(320ms + var(--k) * 360ms);
+  }
+
+  /* the line under the row follows along: each name lights up while its state is on the tiles */
+  .tg__panel.is-play .tg__steps li {
+    animation: tg-step 0.36s linear both;
+    animation-delay: calc(780ms + var(--k) * 360ms);
+  }
+
+  .tg__panel.is-play .tg__steps li:first-child {
+    animation-duration: 0.48s;
+    animation-delay: 660ms;
+  }
+
+  .tg__panel.is-play .tg__steps li:last-child {
+    animation: tg-step-last 0.2s linear both;
+    animation-delay: 2220ms;
+  }
+}
+
+@keyframes tg-cell {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes tg-st {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes tg-step {
+  from {
+    color: var(--muted);
+  }
+  1% {
+    color: var(--ink);
+  }
+  99% {
+    color: var(--ink);
+  }
+  to {
+    color: var(--muted);
+  }
+}
+
+@keyframes tg-step-last {
+  from {
+    color: var(--muted);
+  }
+  to {
+    color: var(--g1);
+  }
+}
+
+@media (max-width: 760px) {
+  .tg__steps {
+    justify-content: flex-start;
+    font-size: 0.72rem;
+    gap: 0.1rem 0.35rem;
+  }
+  .tg__steps li + li::before {
+    margin-right: 0.35rem;
+  }
+}
