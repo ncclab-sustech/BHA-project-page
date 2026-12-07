@@ -1097,17 +1097,25 @@
     var tg = document.getElementById("tg");
     if (!tg) return;
     var tabs = tg.querySelectorAll(".tg__tab"), panels = tg.querySelectorAll(".tg__panel"), cur = 0, auto = false;
-    // replay the reveal: seen row in, then the decoded row resolves out of noise (see paper.css)
-    // the class comes off once the reveal is over, so the finished state never depends on an animation's fill
+    // replay the reveal: the seen row fades up, then the decoded row is unveiled (see paper.css).
+    // The class comes off once it is over, so the finished state never depends on an animation's fill.
     function play(p) {
       p.classList.remove("is-wait", "is-play"); void p.offsetWidth; p.classList.add("is-play");
-      clearTimeout(p._tgEnd); p._tgEnd = setTimeout(function () { p.classList.remove("is-play"); }, 3200);
+      clearTimeout(p._tgEnd); p._tgEnd = setTimeout(function () { p.classList.remove("is-play"); }, 2600);
     }
     function show(i, anim) {
+      var prev = cur, move = anim && !reduced;
       cur = i;
       tabs.forEach(function (b, k) { b.classList.toggle("is-active", k === i); b.setAttribute("aria-selected", k === i ? "true" : "false"); });
-      panels.forEach(function (p, k) { p.hidden = k !== i; p.classList.toggle("is-active", k === i); });
-      if (anim && !reduced) play(panels[i]);
+      panels.forEach(function (p, k) {
+        clearTimeout(p._tgLeave); p.classList.remove("is-leave");
+        if (k === i) { p.hidden = false; p.classList.add("is-active"); return; }
+        p.classList.remove("is-active", "is-play", "is-pick");
+        // the recording being left fades out over the one coming up
+        if (move && k === prev) { p.classList.add("is-leave"); p._tgLeave = setTimeout(function () { p.hidden = true; p.classList.remove("is-leave"); }, 360); }
+        else p.hidden = true;
+      });
+      if (move) play(panels[i]);
     }
     function stop() { auto = false; tg.classList.remove("tg--auto"); }
     tabs.forEach(function (b, i) {
