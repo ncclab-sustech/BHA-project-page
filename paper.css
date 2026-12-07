@@ -1006,10 +1006,21 @@ a.pb--line:hover {
 }
 
 /* ================= gallery in motion =================
-   Each tile sits in a cell. When a recording comes up, the seen row arrives first, then the
-   decoded row resolves out of noise from left to right, each tile right after its seen image
-   is outlined. The active tab fills while the gallery waits to move on to the next recording.
+   Each tile sits in a cell. Recordings cross-fade. When one comes up, the seen row fades up
+   from left to right, then the decoded row is unveiled the same way, each tile from its top
+   edge down, as if it came out of the seen image above it. The active tab fills while the
+   gallery waits to move on to the next recording.
    All of it is decoration: with reduced motion, or without the script, the gallery is static. */
+.tg {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* the panels share one cell, so one can fade out over the next */
+.tg__panel {
+  grid-area: 2 / 1;
+}
+
 .tg__cell {
   position: relative;
   display: block;
@@ -1074,99 +1085,64 @@ a.pb--line:hover {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .tg__row--out .tg__cell::after,
-  .tg__row:not(.tg__row--out) .tg__cell::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    pointer-events: none;
-  }
-  .tg__row--out .tg__cell::after {
-    background: #dfe3ec url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1.5 0 0 0 -.25 0 1.5 0 0 -.25 0 0 1.5 0 -.2 0 0 0 0 .62'/%3E%3C/filter%3E%3Crect width='96' height='96' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
-  .tg__row:not(.tg__row--out) .tg__cell::after {
-    border-radius: inherit;
-    box-shadow: inset 0 0 0 2px var(--g1);
-  }
-
-  /* waiting for the first images: noise where the decoded tiles will be */
+  /* waiting for the first images */
   .tg__panel.is-wait img {
     opacity: 0;
   }
-  .tg__panel.is-wait .tg__row--out .tg__cell::after {
-    opacity: 1;
-    animation: tg-grain 0.5s steps(4) infinite;
+
+  .tg__panel.is-leave {
+    pointer-events: none;
+    animation: tg-leave 0.36s ease both;
   }
 
   .tg__panel.is-play .tg__row:not(.tg__row--out) img {
-    animation: tg-seen 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-    animation-delay: calc(var(--i) * 45ms);
+    animation: tg-seen 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(120ms + var(--i) * 50ms);
   }
-  .tg__panel.is-play .tg__row:not(.tg__row--out) .tg__cell::after {
-    animation: tg-ping 0.75s ease-out both;
-    animation-delay: calc(420ms + var(--i) * 140ms);
-  }
+
   .tg__panel.is-play .tg__row--out img {
-    animation: tg-decode 1.05s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-    animation-delay: calc(520ms + var(--i) * 140ms);
+    -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 60%);
+    mask-image: linear-gradient(to bottom, #000 45%, transparent 60%);
+    -webkit-mask-size: 100% 260%;
+    mask-size: 100% 260%;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    animation: tg-decode 0.9s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+    animation-delay: calc(520ms + var(--i) * 110ms);
   }
-  .tg__panel.is-play .tg__row--out .tg__cell::after {
-    animation: tg-grain 0.5s steps(4) 6, tg-noise 0.9s ease-out both;
-    animation-delay: 0s, calc(520ms + var(--i) * 140ms);
+}
+
+@keyframes tg-leave {
+  to {
+    opacity: 0;
   }
 }
 
 @keyframes tg-seen {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
     transform: none;
-  }
-}
-
-@keyframes tg-ping {
-  0% {
-    opacity: 0;
-  }
-  30% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
   }
 }
 
 @keyframes tg-decode {
-  0% {
+  from {
     opacity: 0;
-    filter: blur(14px) saturate(0.1);
-    transform: scale(1.14);
+    -webkit-mask-position: 0 100%;
+    mask-position: 0 100%;
+    transform: translateY(-10px) scale(1.04);
   }
   35% {
     opacity: 1;
   }
-  100% {
+  to {
     opacity: 1;
-    filter: blur(0) saturate(1);
+    -webkit-mask-position: 0 0;
+    mask-position: 0 0;
     transform: none;
-  }
-}
-
-@keyframes tg-noise {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
-}
-
-@keyframes tg-grain {
-  to {
-    background-position: 96px 48px;
   }
 }
