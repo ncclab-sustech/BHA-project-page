@@ -1096,30 +1096,62 @@
   (function () {
     var tg = document.getElementById("tg");
     if (!tg) return;
-    var tabs = tg.querySelectorAll(".tg__tab"), panels = tg.querySelectorAll(".tg__panel"), cur = 0, timer = null, touched = false;
-    function show(i) {
+    var tabs = tg.querySelectorAll(".tg__tab"), panels = tg.querySelectorAll(".tg__panel"), cur = 0, auto = false;
+    // replay the reveal: seen row in, then the decoded row resolves out of noise (see paper.css)
+    // the class comes off once the reveal is over, so the finished state never depends on an animation's fill
+    function play(p) {
+      p.classList.remove("is-wait", "is-play"); void p.offsetWidth; p.classList.add("is-play");
+      clearTimeout(p._tgEnd); p._tgEnd = setTimeout(function () { p.classList.remove("is-play"); }, 3200);
+    }
+    function show(i, anim) {
       cur = i;
       tabs.forEach(function (b, k) { b.classList.toggle("is-active", k === i); b.setAttribute("aria-selected", k === i ? "true" : "false"); });
       panels.forEach(function (p, k) { p.hidden = k !== i; p.classList.toggle("is-active", k === i); });
+      if (anim && !reduced) play(panels[i]);
     }
+    function stop() { auto = false; tg.classList.remove("tg--auto"); }
     tabs.forEach(function (b, i) {
-      b.addEventListener("click", function () { touched = true; clearInterval(timer); show(i); });
+      // the fill of the active tab is the clock: when it ends, the next recording comes up
+      var pr = document.createElement("i"); pr.className = "tg__prog"; pr.setAttribute("aria-hidden", "true"); b.appendChild(pr);
+      pr.addEventListener("animationend", function () { if (auto && i === cur) show((cur + 1) % tabs.length, true); });
+      b.addEventListener("click", function () { stop(); show(i, true); });
       b.addEventListener("keydown", function (e) {
         var d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
         if (!d) return;
-        e.preventDefault(); touched = true; clearInterval(timer);
-        var n = (i + d + tabs.length) % tabs.length; show(n); tabs[n].focus();
+        e.preventDefault(); stop();
+        var n = (i + d + tabs.length) % tabs.length; show(n, true); tabs[n].focus();
       });
     });
-    // fetch the other recordings once the page is idle, then step through them until someone picks a tab
+    // point at a tile: its pair (seen above, decoded below) stays, the other columns step back
+    panels.forEach(function (p) {
+      var rows = p.querySelectorAll(".tg__row");
+      function clear() { p.classList.remove("is-pick"); p.querySelectorAll(".is-hot").forEach(function (c) { c.classList.remove("is-hot"); }); }
+      p.addEventListener("mouseover", function (e) {
+        var cell = e.target.closest ? e.target.closest(".tg__cell") : null;
+        if (!cell) return;
+        var k = Array.prototype.indexOf.call(cell.parentNode.children, cell);
+        clear(); p.classList.add("is-pick");
+        rows.forEach(function (r) { if (r.children[k]) r.children[k].classList.add("is-hot"); });
+      });
+      p.addEventListener("mouseleave", clear);
+    });
+    function preload() { tg.querySelectorAll('img[loading="lazy"]').forEach(function (im) { var pre = new Image(); pre.src = im.src; }); }
+    if (reduced) { window.addEventListener("load", preload); return; }
+    // first view: noise until the sixteen pictures of the first recording are in, then the reveal
+    var first = panels[0], imgs = first.querySelectorAll("img"), left = imgs.length, started = false;
+    first.classList.add("is-wait");
+    function start() { if (started) return; started = true; play(first); }
+    imgs.forEach(function (im) {
+      if (im.complete) { if (!--left) start(); return; }
+      function one() { if (!--left) start(); }
+      im.addEventListener("load", one); im.addEventListener("error", one);
+    });
+    setTimeout(start, 1800);
+    // then fetch the other recordings and step through them until someone picks a tab
     window.addEventListener("load", function () {
-      tg.querySelectorAll('img[loading="lazy"]').forEach(function (im) { var pre = new Image(); pre.src = im.src; });
-      if (reduced) return;
-      timer = setInterval(function () {
-        if (touched || document.hidden || tg.matches(":hover")) return;
-        var r = tg.getBoundingClientRect();
-        if (r.bottom > 0 && r.top < window.innerHeight) show((cur + 1) % tabs.length);
-      }, 4200);
+      preload();
+      auto = true; tg.classList.add("tg--auto");
+      if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { tg.classList.toggle("is-off", !es[0].isIntersecting); }).observe(tg);
     });
   })();
 
