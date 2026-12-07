@@ -1101,7 +1101,33 @@
     // The class comes off once it is over, so the finished state never depends on an animation's fill.
     function play(p) {
       p.classList.remove("is-wait", "is-play"); void p.offsetWidth; p.classList.add("is-play");
-      clearTimeout(p._tgEnd); p._tgEnd = setTimeout(function () { p.classList.remove("is-play"); }, 2600);
+      clearTimeout(p._tgEnd); p._tgEnd = setTimeout(function () { p.classList.remove("is-play"); }, 3400);
+    }
+    // A decoded tile marked data-steps has a strip of four earlier states of the same sample: the latent
+    // predicted from the recording, the noised start, and the generator's estimate of the image after its first and second step.
+    // Once the strip is in, they are stacked over the final picture and dissolve in that order (paper.css).
+    // Until then, and for a tile without a strip, the tile keeps the plain unveiling.
+    var narrow = window.matchMedia && window.matchMedia("(max-width: 760px)").matches;
+    function steps(p, done) {
+      var cells = p._tgStepsAsked ? [] : Array.prototype.filter.call(p.querySelectorAll(".tg__cell[data-steps]"), function (c) { return !narrow || Array.prototype.indexOf.call(c.parentNode.children, c) < 4; });
+      p._tgStepsAsked = true;
+      var left = cells.length;
+      if (!left) { if (done) done(); return; }
+      cells.forEach(function (c) {
+        var src = c.querySelector("img").getAttribute("src").replace(/_gen0\.jpg$/, "_steps.jpg"), pre = new Image();
+        function one() { if (!--left && done) done(); }
+        pre.onload = function () {
+          for (var k = 3; k >= 0; k--) {
+            var l = document.createElement("i");
+            l.className = "tg__st"; l.setAttribute("aria-hidden", "true");
+            l.style.setProperty("--k", k); l.style.backgroundImage = 'url("' + src + '")';
+            c.appendChild(l);
+          }
+          c.classList.add("has-steps"); one();
+        };
+        pre.onerror = one;
+        pre.src = src;
+      });
     }
     function show(i, anim) {
       var prev = cur, move = anim && !reduced;
@@ -1138,23 +1164,35 @@
         var cell = e.target.closest ? e.target.closest(".tg__cell") : null;
         if (!cell) return;
         var k = Array.prototype.indexOf.call(cell.parentNode.children, cell);
+        if (cell.classList.contains("is-hot")) return;
         clear(); p.classList.add("is-pick");
         rows.forEach(function (r) { if (r.children[k]) r.children[k].classList.add("is-hot"); });
+        // and its decoded tile goes through the denoising steps again
+        var out = rows[1] && rows[1].children[k];
+        if (out && out.classList.contains("has-steps") && !p.classList.contains("is-play")) {
+          out.classList.remove("is-replay"); void out.offsetWidth; out.classList.add("is-replay");
+          clearTimeout(out._tgRe); out._tgRe = setTimeout(function () { out.classList.remove("is-replay"); }, 1800);
+        }
       });
       p.addEventListener("mouseleave", clear);
     });
-    function preload() { tg.querySelectorAll('img[loading="lazy"]').forEach(function (im) { var pre = new Image(); pre.src = im.src; }); }
+    function preload() {
+      tg.querySelectorAll('img[loading="lazy"]').forEach(function (im) { var pre = new Image(); pre.src = im.src; });
+      if (!reduced) panels.forEach(function (p) { steps(p); });
+    }
     if (reduced) { window.addEventListener("load", preload); return; }
-    // first view: noise until the sixteen pictures of the first recording are in, then the reveal
-    var first = panels[0], imgs = first.querySelectorAll("img"), left = imgs.length, started = false;
+    if (tg.querySelector(".tg__cell[data-steps]")) tg.classList.add("tg--steps");
+    // first view: nothing until the pictures of the first recording and their step strips are in, then the reveal
+    var first = panels[0], imgs = first.querySelectorAll("img"), left = imgs.length + 1, started = false;
     first.classList.add("is-wait");
     function start() { if (started) return; started = true; play(first); }
+    steps(first, function () { if (!--left) start(); });
     imgs.forEach(function (im) {
       if (im.complete) { if (!--left) start(); return; }
       function one() { if (!--left) start(); }
       im.addEventListener("load", one); im.addEventListener("error", one);
     });
-    setTimeout(start, 1800);
+    setTimeout(start, 2200);
     // then fetch the other recordings and step through them until someone picks a tab
     window.addEventListener("load", function () {
       preload();
