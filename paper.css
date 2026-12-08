@@ -1006,9 +1006,9 @@ a.pb--line:hover {
 }
 
 /* ================= gallery in motion =================
-   Each tile sits in a cell. Recordings cross-fade. When one comes up, the seen row fades up
-   from left to right, then the decoded row is unveiled the same way, each tile from its top
-   edge down, as if it came out of the seen image above it. The active tab fills while the
+   Each tile sits in a cell. Recordings cross-fade. When one comes up, the whole seen row fades
+   up at once, then the whole decoded row is unveiled at once, each tile from its top edge down,
+   as if it came out of the seen image above it. The active tab fills while the
    gallery waits to move on to the next recording.
    All of it is decoration: with reduced motion, or without the script, the gallery is static. */
 .tg {
@@ -1097,7 +1097,7 @@ a.pb--line:hover {
 
   .tg__panel.is-play .tg__row:not(.tg__row--out) img {
     animation: tg-seen 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-    animation-delay: calc(120ms + var(--i) * 50ms);
+    animation-delay: 120ms;
   }
 
   .tg__panel.is-play .tg__row--out img {
@@ -1108,7 +1108,7 @@ a.pb--line:hover {
     -webkit-mask-repeat: no-repeat;
     mask-repeat: no-repeat;
     animation: tg-decode 0.9s cubic-bezier(0.3, 0.7, 0.2, 1) both;
-    animation-delay: calc(520ms + var(--i) * 110ms);
+    animation-delay: 520ms;
   }
 }
 
@@ -1150,10 +1150,11 @@ a.pb--line:hover {
 /* ================= decoded tiles replay their generation =================
    A decoded tile that has a strip of its earlier states (the latent predicted from the recording,
    the noised start, and the generator's estimate of the image after its first and second denoising
-   step) stacks them over
-   the final picture. They dissolve one after another, so the tile goes through the same steps the
-   generator went through. The line under the row names the state being shown. Tiles without a
-   strip keep the plain unveiling above. */
+   step) stacks them over the final picture. While a recording is up, all of its tiles go through
+   those states together, one state at a time, hold on the final picture, and start over: the same
+   steps the generator went through. The line under the row names the state on screen.
+   One cycle lasts as long as a recording stays up (see tg-prog). Tiles without a strip keep the
+   plain unveiling above. */
 .tg__st {
   position: absolute;
   inset: 0;
@@ -1194,16 +1195,16 @@ a.pb--line:hover {
 .tg__steps li + li::before {
   content: "→";
   margin-right: 0.5rem;
+  color: var(--muted);
   opacity: 0.55;
 }
 
 .tg__steps li:last-child {
   color: var(--g1);
-  font-weight: 600;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* the final picture waits underneath, the cell comes in as a whole */
+  /* the final picture waits underneath; on the way in, the cell comes up as a whole */
   .tg__panel.is-play .tg__row--out .has-steps img {
     -webkit-mask-image: none;
     mask-image: none;
@@ -1212,34 +1213,67 @@ a.pb--line:hover {
 
   .tg__panel.is-play .tg__row--out .has-steps {
     animation: tg-cell 0.3s ease both;
-    animation-delay: calc(520ms + var(--i) * 40ms);
+    animation-delay: 300ms;
   }
 
-  .tg__panel.is-play .tg__row--out .has-steps .tg__st {
-    animation: tg-st 0.26s ease both;
-    animation-delay: calc(520ms + 480ms + var(--i) * 40ms + var(--k) * 360ms);
+  /* is-steps is set on the panel once all of its strips are in, so every tile starts on the same frame */
+  .tg__panel.is-steps.is-active .tg__st {
+    animation: 6.5s linear 40ms infinite both;
   }
 
-  /* point at a pair: its decoded tile goes through the steps again */
-  .tg__cell.is-replay .tg__st {
-    animation: tg-st 0.26s ease both;
-    animation-delay: calc(320ms + var(--k) * 360ms);
+  .tg__panel.is-steps.is-active .tg__st[data-k="0"] {
+    animation-name: tg-st0;
   }
 
-  /* the line under the row follows along: each name lights up while its state is on the tiles */
-  .tg__panel.is-play .tg__steps li {
-    animation: tg-step 0.36s linear both;
-    animation-delay: calc(780ms + var(--k) * 360ms);
+  .tg__panel.is-steps.is-active .tg__st[data-k="1"] {
+    animation-name: tg-st1;
   }
 
-  .tg__panel.is-play .tg__steps li:first-child {
-    animation-duration: 0.48s;
-    animation-delay: 660ms;
+  .tg__panel.is-steps.is-active .tg__st[data-k="2"] {
+    animation-name: tg-st2;
   }
 
-  .tg__panel.is-play .tg__steps li:last-child {
-    animation: tg-step-last 0.2s linear both;
-    animation-delay: 2220ms;
+  .tg__panel.is-steps.is-active .tg__st[data-k="3"] {
+    animation-name: tg-st3;
+  }
+
+  /* the line under the row follows along: each name is lit while its state is on the tiles */
+  .tg__panel.is-steps.is-active .tg__steps li {
+    animation: 6.5s linear 40ms infinite both;
+  }
+
+  .tg__panel.is-steps.is-active .tg__steps li:nth-child(1) {
+    animation-name: tg-lab0;
+  }
+
+  .tg__panel.is-steps.is-active .tg__steps li:nth-child(2) {
+    animation-name: tg-lab1;
+  }
+
+  .tg__panel.is-steps.is-active .tg__steps li:nth-child(3) {
+    animation-name: tg-lab2;
+  }
+
+  .tg__panel.is-steps.is-active .tg__steps li:nth-child(4) {
+    animation-name: tg-lab3;
+  }
+
+  .tg__panel.is-steps.is-active .tg__steps li:nth-child(5) {
+    animation-name: tg-lab4;
+  }
+
+  /* out of view: hold still */
+  .tg.is-off .tg__st,
+  .tg.is-off .tg__steps li {
+    animation-play-state: paused;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  /* pointing at a pair: the replay stops on the final pictures, so the pair can be compared */
+  .tg__panel.is-steps.is-active.is-pick .tg__st,
+  .tg__panel.is-steps.is-active.is-pick .tg__steps li {
+    animation: none;
   }
 }
 
@@ -1252,35 +1286,131 @@ a.pb--line:hover {
   }
 }
 
-@keyframes tg-st {
-  from {
+/* One cycle of 6.5 s. The top layer (the latent) comes in over the final picture, then the layers
+   dissolve from the top down; a lower layer is switched on only once the one above covers it.
+   latent 0 to 1.2 s, noise to 1.8 s, after step 1 to 2.7 s, after step 2 to 3.6 s, then the final picture. */
+@keyframes tg-st0 {
+  0% {
+    opacity: 0;
+  }
+  4%,
+  18.5% {
     opacity: 1;
   }
-  to {
+  22.5%,
+  100% {
     opacity: 0;
   }
 }
 
-@keyframes tg-step {
-  from {
-    color: var(--muted);
+@keyframes tg-st1 {
+  0%,
+  4% {
+    opacity: 0;
   }
-  1% {
-    color: var(--ink);
+  4.1%,
+  27.7% {
+    opacity: 1;
   }
-  99% {
-    color: var(--ink);
+  31.7%,
+  100% {
+    opacity: 0;
   }
-  to {
+}
+
+@keyframes tg-st2 {
+  0%,
+  4% {
+    opacity: 0;
+  }
+  4.1%,
+  41.5% {
+    opacity: 1;
+  }
+  45.5%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes tg-st3 {
+  0%,
+  4% {
+    opacity: 0;
+  }
+  4.1%,
+  55.4% {
+    opacity: 1;
+  }
+  59.4%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes tg-lab0 {
+  0%,
+  20.4% {
+    color: var(--g1);
+  }
+  20.5%,
+  100% {
     color: var(--muted);
   }
 }
 
-@keyframes tg-step-last {
-  from {
+@keyframes tg-lab1 {
+  0%,
+  20.4% {
     color: var(--muted);
   }
-  to {
+  20.5%,
+  29.6% {
+    color: var(--g1);
+  }
+  29.7%,
+  100% {
+    color: var(--muted);
+  }
+}
+
+@keyframes tg-lab2 {
+  0%,
+  29.6% {
+    color: var(--muted);
+  }
+  29.7%,
+  43.4% {
+    color: var(--g1);
+  }
+  43.5%,
+  100% {
+    color: var(--muted);
+  }
+}
+
+@keyframes tg-lab3 {
+  0%,
+  43.4% {
+    color: var(--muted);
+  }
+  43.5%,
+  57.3% {
+    color: var(--g1);
+  }
+  57.4%,
+  100% {
+    color: var(--muted);
+  }
+}
+
+@keyframes tg-lab4 {
+  0%,
+  57.3% {
+    color: var(--muted);
+  }
+  57.4%,
+  100% {
     color: var(--g1);
   }
 }
