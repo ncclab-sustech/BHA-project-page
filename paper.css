@@ -1006,9 +1006,9 @@ a.pb--line:hover {
 }
 
 /* ================= gallery in motion =================
-   Each tile sits in a cell. Recordings cross-fade. When one comes up, the whole seen row fades
-   up at once, then the whole decoded row is unveiled at once, each tile from its top edge down,
-   as if it came out of the seen image above it. The active tab fills while the
+   Each tile sits in a cell. Recordings cross-fade. The seen row is never animated: it is there
+   from the first paint and switches with the recording. Only the decoded row moves: it is
+   unveiled as a whole, each tile from its top edge down. The active tab fills while the
    gallery waits to move on to the next recording.
    All of it is decoration: with reduced motion, or without the script, the gallery is static. */
 .tg {
@@ -1085,19 +1085,14 @@ a.pb--line:hover {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* waiting for the first images */
-  .tg__panel.is-wait img {
+  /* waiting for the first decoded pictures and their step strips; the seen row shows as it loads */
+  .tg__panel.is-wait .tg__row--out img {
     opacity: 0;
   }
 
   .tg__panel.is-leave {
     pointer-events: none;
     animation: tg-leave 0.36s ease both;
-  }
-
-  .tg__panel.is-play .tg__row:not(.tg__row--out) img {
-    animation: tg-seen 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-    animation-delay: 120ms;
   }
 
   .tg__panel.is-play .tg__row--out img {
@@ -1108,24 +1103,13 @@ a.pb--line:hover {
     -webkit-mask-repeat: no-repeat;
     mask-repeat: no-repeat;
     animation: tg-decode 0.9s cubic-bezier(0.3, 0.7, 0.2, 1) both;
-    animation-delay: 520ms;
+    animation-delay: 120ms;
   }
 }
 
 @keyframes tg-leave {
   to {
     opacity: 0;
-  }
-}
-
-@keyframes tg-seen {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
   }
 }
 
@@ -1213,7 +1197,7 @@ a.pb--line:hover {
 
   .tg__panel.is-play .tg__row--out .has-steps {
     animation: tg-cell 0.3s ease both;
-    animation-delay: 300ms;
+    animation-delay: 60ms;
   }
 
   /* is-steps is set on the panel once all of its strips are in, so every tile starts on the same frame */
