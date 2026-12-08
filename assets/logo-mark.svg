@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -0.5 64 64" role="img" aria-label="BHA">
+  <defs>
+    <clipPath id="c"><path d="M5 33C5 18 17 8 32 8s27 10 27 22c0 7-3 12-8 14h-4c-1 6-6 11-14 11s-12-4-12-10h-5C10 45 5 40 5 33Z"/></clipPath>
+    <mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+      <rect width="64" height="64" fill="#fff"/>
+      <g fill="none" stroke="#000" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M35 4c-1 13-2 24-4 36"/><path d="M55 6c-3 9-6 18-9 27l2 16"/><path d="M14 48c2-1 4-2 6-3 9-4 17-8 26-12"/></g>
+    </mask>
+  </defs>
+  <g clip-path="url(#c)"><g mask="url(#m)">
+    <path d="M0 0H35L31 40 20 45H0Z" fill="#2b5cff"/>
+    <path d="M35 0h20l-9 33-15 7Z" fill="#7c3aed"/>
+    <path d="M55 0h15v64H49l-2-20-1-11Z" fill="#ff3d81"/>
+    <path d="M0 45h20l26-12 1 11 2 20H0Z" fill="#06c7f1"/>
+  </g></g>
+</svg>

@@ -173,12 +173,10 @@ strong {
 }
 
 .nav__logo {
-  width: 14px;
-  height: 14px;
-  border-radius: 4px;
-  background: var(--grad);
-  transform: rotate(45deg);
-  box-shadow: 0 0 16px rgba(124, 58, 237, 0.6);
+  width: 1.5em;
+  height: 1.5em;
+  flex: none;
+  background: url("assets/logo-mark.svg?v=1") center / contain no-repeat;
 }
 
 .nav__links {
