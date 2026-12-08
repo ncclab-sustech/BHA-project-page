@@ -117,6 +117,15 @@ body {
   font-weight: 600;
 }
 
+/* the project mark, at the head of the title's first line */
+.ph__logo {
+  display: inline-block;
+  width: auto;
+  height: 1.16em;
+  margin-right: 0.28em;
+  vertical-align: -0.2em;
+}
+
 .ph__authors {
   display: flex;
   flex-wrap: wrap;
