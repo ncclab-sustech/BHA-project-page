@@ -1097,7 +1097,7 @@
     var tg = document.getElementById("tg");
     if (!tg) return;
     var tabs = tg.querySelectorAll(".tg__tab"), panels = tg.querySelectorAll(".tg__panel"), cur = 0, auto = false;
-    // replay the reveal: the seen row fades up, then the decoded row is unveiled (see paper.css).
+    // replay the reveal of the decoded row; the seen row is never animated (see paper.css).
     // The class comes off once it is over, so the finished state never depends on an animation's fill.
     function play(p) {
       p.classList.remove("is-wait", "is-play"); void p.offsetWidth; p.classList.add("is-play");
@@ -1179,13 +1179,14 @@
       p.addEventListener("mouseleave", clear);
     });
     function preload() {
-      tg.querySelectorAll('img[loading="lazy"]').forEach(function (im) { var pre = new Image(); pre.src = im.src; });
+      // the other recordings' pictures are fetched and decoded now, so a tab never opens on empty tiles
+      tg.querySelectorAll('img[loading="lazy"]').forEach(function (im) { im.loading = "eager"; if (im.decode) im.decode().catch(function () {}); });
       if (!reduced) panels.forEach(function (p) { steps(p); });
     }
     if (reduced) { window.addEventListener("load", preload); return; }
     if (tg.querySelector(".tg__cell[data-steps]")) tg.classList.add("tg--steps");
-    // first view: nothing until the pictures of the first recording and their step strips are in, then the reveal
-    var first = panels[0], imgs = first.querySelectorAll("img"), left = imgs.length + 1, started = false;
+    // first view: the seen row shows as it loads; the decoded row waits for its pictures and step strips, then starts
+    var first = panels[0], imgs = first.querySelectorAll(".tg__row--out img"), left = imgs.length + 1, started = false;
     first.classList.add("is-wait");
     function start() { if (started) return; started = true; play(first); }
     steps(first, function () { if (!--left) start(); });
