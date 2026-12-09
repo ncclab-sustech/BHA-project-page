@@ -1081,12 +1081,8 @@ a.pb--line:hover {
   .tg--auto:hover .tg__tab.is-active .tg__prog {
     animation-play-state: paused;
   }
-  /* point at a tile: its pair stays, the other columns step back */
-  .tg__panel.is-pick .tg__cell {
-    opacity: 0.45;
-  }
+  /* point at a tile: its pair (seen above, decoded below) lifts; the other tiles carry on as they were */
   .tg__panel.is-pick .tg__cell.is-hot {
-    opacity: 1;
     transform: scale(1.05);
     z-index: 1;
     box-shadow: 0 6px 18px rgba(20, 24, 40, 0.18);
@@ -1263,10 +1259,10 @@ a.pb--line:hover {
 }
 
 @media (prefers-reduced-motion: no-preference) and (hover: hover) {
-  /* pointing at a pair: the replay stops on the final pictures, so the pair can be compared */
-  .tg__panel.is-steps.is-active.is-pick .tg__st,
-  .tg__panel.is-steps.is-active.is-pick .tg__steps li {
-    animation: none;
+  /* pointing at a pair: only that decoded tile shows its final picture, so the pair can be compared.
+     Its layers are hidden, not stopped, so it is still in step with the others when the pointer leaves. */
+  .tg__panel.is-steps.is-active .tg__cell.is-hot .tg__st {
+    opacity: 0 !important;
   }
 }
 

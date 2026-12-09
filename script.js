@@ -1164,7 +1164,7 @@
         var n = (i + d + tabs.length) % tabs.length; show(n, true); tabs[n].focus();
       });
     });
-    // point at a tile: its pair (seen above, decoded below) stays, the other columns step back
+    // point at a tile: its pair (seen above, decoded below) lifts; the other tiles keep replaying
     panels.forEach(function (p) {
       var rows = p.querySelectorAll(".tg__row");
       function clear() { p.classList.remove("is-pick"); p.querySelectorAll(".is-hot").forEach(function (c) { c.classList.remove("is-hot"); }); }
