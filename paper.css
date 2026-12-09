@@ -1067,12 +1067,12 @@ a.pb--line:hover {
    tab once per replay, in step with the tiles (same length and delay as tg-st0..3); script.js brings up the
    next recording when a replay ends. Without step strips the tab fills once and the next recording comes up. */
 .tg--auto .tg__tab.is-active .tg__prog {
-  animation: tg-prog 6.5s linear forwards;
+  animation: tg-prog 4.7s linear forwards;
 }
 
 /* not tied to tg--auto: it starts in the same frame as the tiles, whenever that is */
 .tg__tab.is-active.is-run .tg__prog {
-  animation: tg-prog-run 6.5s linear 40ms infinite both;
+  animation: tg-prog-run 4.7s linear 40ms infinite both;
 }
 
 .tg.is-off .tg__tab.is-active .tg__prog {
@@ -1159,7 +1159,8 @@ a.pb--line:hover {
    step) stacks them over the final picture. While a recording is up, all of its tiles go through
    those states together, one state at a time, hold on the final picture, and start over: the same
    steps the generator went through. The line under the row names the state on screen.
-   A recording stays up for exactly one cycle (see tg-prog-run and the tour in script.js). Tiles without a strip keep the
+   A recording stays up for exactly one cycle (see tg-prog-run and the tour in script.js): about 3.9 s
+   of states, then the final picture for 0.8 s, and the next recording comes up. Tiles without a strip keep the
    plain unveiling above. */
 .tg__st {
   position: absolute;
@@ -1224,7 +1225,7 @@ a.pb--line:hover {
 
   /* is-steps is set on the panel once all of its strips are in, so every tile starts on the same frame */
   .tg__panel.is-steps.is-active .tg__st {
-    animation: 6.5s linear 40ms infinite both;
+    animation: 4.7s linear 40ms infinite both;
   }
 
   .tg__panel.is-steps.is-active .tg__st[data-k="0"] {
@@ -1245,7 +1246,7 @@ a.pb--line:hover {
 
   /* the line under the row follows along: each name is lit while its state is on the tiles */
   .tg__panel.is-steps.is-active .tg__steps li {
-    animation: 6.5s linear 40ms infinite both;
+    animation: 4.7s linear 40ms infinite both;
   }
 
   .tg__panel.is-steps.is-active .tg__steps li:nth-child(1) {
@@ -1292,18 +1293,19 @@ a.pb--line:hover {
   }
 }
 
-/* One cycle of 6.5 s. The top layer (the latent) comes in over the final picture, then the layers
+/* One cycle of 4.7 s. The top layer (the latent) comes in over the final picture, then the layers
    dissolve from the top down; a lower layer is switched on only once the one above covers it.
-   latent 0 to 1.2 s, noise to 1.8 s, after step 1 to 2.7 s, after step 2 to 3.6 s, then the final picture. */
+   latent 0 to 1.2 s, noise to 1.8 s, after step 1 to 2.7 s, after step 2 to 3.6 s, then the final picture
+   (fully up at 3.9 s) until the cycle ends at 4.7 s. */
 @keyframes tg-st0 {
   0% {
     opacity: 0;
   }
-  4%,
-  18.5% {
+  5.53%,
+  25.59% {
     opacity: 1;
   }
-  22.5%,
+  31.12%,
   100% {
     opacity: 0;
   }
@@ -1311,14 +1313,14 @@ a.pb--line:hover {
 
 @keyframes tg-st1 {
   0%,
-  4% {
+  5.53% {
     opacity: 0;
   }
-  4.1%,
-  27.7% {
+  5.67%,
+  38.31% {
     opacity: 1;
   }
-  31.7%,
+  43.84%,
   100% {
     opacity: 0;
   }
@@ -1326,14 +1328,14 @@ a.pb--line:hover {
 
 @keyframes tg-st2 {
   0%,
-  4% {
+  5.53% {
     opacity: 0;
   }
-  4.1%,
-  41.5% {
+  5.67%,
+  57.39% {
     opacity: 1;
   }
-  45.5%,
+  62.93%,
   100% {
     opacity: 0;
   }
@@ -1341,14 +1343,14 @@ a.pb--line:hover {
 
 @keyframes tg-st3 {
   0%,
-  4% {
+  5.53% {
     opacity: 0;
   }
-  4.1%,
-  55.4% {
+  5.67%,
+  76.62% {
     opacity: 1;
   }
-  59.4%,
+  82.15%,
   100% {
     opacity: 0;
   }
@@ -1356,10 +1358,10 @@ a.pb--line:hover {
 
 @keyframes tg-lab0 {
   0%,
-  20.4% {
+  28.21% {
     color: var(--g1);
   }
-  20.5%,
+  28.35%,
   100% {
     color: var(--muted);
   }
@@ -1367,14 +1369,14 @@ a.pb--line:hover {
 
 @keyframes tg-lab1 {
   0%,
-  20.4% {
+  28.21% {
     color: var(--muted);
   }
-  20.5%,
-  29.6% {
+  28.35%,
+  40.94% {
     color: var(--g1);
   }
-  29.7%,
+  41.07%,
   100% {
     color: var(--muted);
   }
@@ -1382,14 +1384,14 @@ a.pb--line:hover {
 
 @keyframes tg-lab2 {
   0%,
-  29.6% {
+  40.94% {
     color: var(--muted);
   }
-  29.7%,
-  43.4% {
+  41.07%,
+  60.02% {
     color: var(--g1);
   }
-  43.5%,
+  60.16%,
   100% {
     color: var(--muted);
   }
@@ -1397,14 +1399,14 @@ a.pb--line:hover {
 
 @keyframes tg-lab3 {
   0%,
-  43.4% {
+  60.02% {
     color: var(--muted);
   }
-  43.5%,
-  57.3% {
+  60.16%,
+  79.24% {
     color: var(--g1);
   }
-  57.4%,
+  79.38%,
   100% {
     color: var(--muted);
   }
@@ -1412,10 +1414,10 @@ a.pb--line:hover {
 
 @keyframes tg-lab4 {
   0%,
-  57.3% {
+  79.24% {
     color: var(--muted);
   }
-  57.4%,
+  79.38%,
   100% {
     color: var(--g1);
   }
