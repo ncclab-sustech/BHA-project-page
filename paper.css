@@ -1063,11 +1063,24 @@ a.pb--line:hover {
   pointer-events: none;
 }
 
+/* The fill of the active tab is the clock of the tour. A recording that replays its steps (is-run) fills its
+   tab once per replay, in step with the tiles (same length and delay as tg-st0..3); script.js brings up the
+   next recording when a replay ends. Without step strips the tab fills once and the next recording comes up. */
 .tg--auto .tg__tab.is-active .tg__prog {
   animation: tg-prog 6.5s linear forwards;
 }
 
-.tg--auto.is-off .tg__tab.is-active .tg__prog {
+/* not tied to tg--auto: it starts in the same frame as the tiles, whenever that is */
+.tg__tab.is-active.is-run .tg__prog {
+  animation: tg-prog-run 6.5s linear 40ms infinite both;
+}
+
+.tg.is-off .tg__tab.is-active .tg__prog {
+  animation-play-state: paused;
+}
+
+/* a pair is being pointed at: a tab on its one-off fill waits (a replay keeps going, see script.js) */
+.tg--auto.is-hold .tg__tab.is-active:not(.is-run) .tg__prog {
   animation-play-state: paused;
 }
 
@@ -1077,10 +1090,14 @@ a.pb--line:hover {
   }
 }
 
-@media (hover: hover) {
-  .tg--auto:hover .tg__tab.is-active .tg__prog {
-    animation-play-state: paused;
+/* same fill under another name, so that switching to it starts it from the beginning */
+@keyframes tg-prog-run {
+  to {
+    transform: scaleX(1);
   }
+}
+
+@media (hover: hover) {
   /* point at a tile: its pair (seen above, decoded below) lifts; the other tiles carry on as they were */
   .tg__panel.is-pick .tg__cell.is-hot {
     transform: scale(1.05);
@@ -1142,7 +1159,7 @@ a.pb--line:hover {
    step) stacks them over the final picture. While a recording is up, all of its tiles go through
    those states together, one state at a time, hold on the final picture, and start over: the same
    steps the generator went through. The line under the row names the state on screen.
-   One cycle lasts as long as a recording stays up (see tg-prog). Tiles without a strip keep the
+   A recording stays up for exactly one cycle (see tg-prog-run and the tour in script.js). Tiles without a strip keep the
    plain unveiling above. */
 .tg__st {
   position: absolute;
