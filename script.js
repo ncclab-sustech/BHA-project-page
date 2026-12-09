@@ -1127,7 +1127,7 @@
           }
           r[0].classList.add("has-steps");
         });
-        if (ready.length) p.classList.add("is-steps");
+        if (ready.length) { p.classList.add("is-steps"); if (p === panels[cur] && p.classList.contains("is-active")) tabs[cur].classList.add("is-run"); }
         if (done) done();
       }
       cells.forEach(function (c) {
@@ -1140,7 +1140,11 @@
     function show(i, anim) {
       var prev = cur, move = anim && !reduced;
       cur = i;
-      tabs.forEach(function (b, k) { b.classList.toggle("is-active", k === i); b.setAttribute("aria-selected", k === i ? "true" : "false"); });
+      tabs.forEach(function (b, k) {
+        b.classList.toggle("is-active", k === i); b.setAttribute("aria-selected", k === i ? "true" : "false");
+        // is-run: this recording replays its steps, so the tab's clock runs in step with the replay (paper.css)
+        b.classList.toggle("is-run", k === i && panels[i].classList.contains("is-steps"));
+      });
       panels.forEach(function (p, k) {
         clearTimeout(p._tgLeave); p.classList.remove("is-leave");
         if (k === i) { p.hidden = false; p.classList.add("is-active"); return; }
@@ -1151,29 +1155,47 @@
       });
       if (move) play(panels[i]);
     }
-    function stop() { auto = false; tg.classList.remove("tg--auto"); }
+    // The tour: each recording stays up for one full replay of its steps, then the next one comes up, round and
+    // round. Picking a tab jumps there and the tour goes on from it. It waits while a pair is being pointed at
+    // (with a mouse) or a tab has keyboard focus, and moves on when the replay in progress then ends.
+    var canHover = window.matchMedia && window.matchMedia("(hover: hover)").matches;
+    function held() {
+      if (canHover && panels[cur].classList.contains("is-pick")) return true;
+      var a = document.activeElement;
+      try { return !!(a && a.matches && a.matches(".tg__tab:focus-visible")); } catch (e) { return false; }
+    }
+    function next() { if (auto && !held()) show((cur + 1) % tabs.length, true); }
+    // the end of a replay: the latent layer of the first tile starts over
+    tg.addEventListener("animationiteration", function (e) {
+      if (e.animationName === "tg-st0" && e.target === panels[cur].querySelector('.tg__st[data-k="0"]')) next();
+    });
     tabs.forEach(function (b, i) {
-      // the fill of the active tab is the clock: when it ends, the next recording comes up
+      // the fill of the active tab is the clock. A recording without step strips (not loaded yet) has no replay
+      // to wait for: its tab fills once and the next recording comes up.
       var pr = document.createElement("i"); pr.className = "tg__prog"; pr.setAttribute("aria-hidden", "true"); b.appendChild(pr);
-      pr.addEventListener("animationend", function () { if (auto && i === cur) show((cur + 1) % tabs.length, true); });
-      b.addEventListener("click", function () { stop(); show(i, true); });
+      pr.addEventListener("animationend", function () {
+        if (!auto || i !== cur) return;
+        if (held()) { pr.style.animation = "none"; void pr.offsetWidth; pr.style.animation = ""; return; }
+        next();
+      });
+      b.addEventListener("click", function () { show(i, true); });
       b.addEventListener("keydown", function (e) {
         var d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
         if (!d) return;
-        e.preventDefault(); stop();
+        e.preventDefault();
         var n = (i + d + tabs.length) % tabs.length; show(n, true); tabs[n].focus();
       });
     });
     // point at a tile: its pair (seen above, decoded below) lifts; the other tiles keep replaying
     panels.forEach(function (p) {
       var rows = p.querySelectorAll(".tg__row");
-      function clear() { p.classList.remove("is-pick"); p.querySelectorAll(".is-hot").forEach(function (c) { c.classList.remove("is-hot"); }); }
+      function clear() { p.classList.remove("is-pick"); tg.classList.remove("is-hold"); p.querySelectorAll(".is-hot").forEach(function (c) { c.classList.remove("is-hot"); }); }
       p.addEventListener("mouseover", function (e) {
         var cell = e.target.closest ? e.target.closest(".tg__cell") : null;
         if (!cell) return;
         var k = Array.prototype.indexOf.call(cell.parentNode.children, cell);
         if (cell.classList.contains("is-hot")) return;
-        clear(); p.classList.add("is-pick");
+        clear(); p.classList.add("is-pick"); if (canHover) tg.classList.add("is-hold");
         rows.forEach(function (r) { if (r.children[k]) r.children[k].classList.add("is-hot"); });
       });
       p.addEventListener("mouseleave", clear);
@@ -1196,7 +1218,7 @@
       im.addEventListener("load", one); im.addEventListener("error", one);
     });
     setTimeout(start, 2200);
-    // then fetch the other recordings and step through them until someone picks a tab
+    // then fetch the other recordings and start the tour
     window.addEventListener("load", function () {
       preload();
       auto = true; tg.classList.add("tg--auto");
