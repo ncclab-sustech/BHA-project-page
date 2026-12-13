@@ -107,11 +107,19 @@ body {
   display: block;
   width: fit-content;
   margin: 0 auto 0.5rem;
-  font-weight: 800;
+  font-family: "Unbounded", var(--head);
+  font-weight: 900;
   font-size: 1.7em;
   line-height: 1;
-  letter-spacing: 0.01em;
+  letter-spacing: 0;
   color: var(--g1);
+}
+/* The brand name in the bar and footer uses the same face as the wordmark. */
+.nav__brand,
+.foot__brand {
+  font-family: "Unbounded", var(--head);
+  font-weight: 900;
+  letter-spacing: 0.02em;
 }
 /* Wordmark in the logo's own colours: blue, violet, pink. */
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
