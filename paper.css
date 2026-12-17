@@ -1474,3 +1474,135 @@ a.pb--line:hover {
 .ph__venue + .ph__links {
   margin-top: 1.1rem;
 }
+
+/* ---------- timing figure of the analysis section: a live chart, two datasets ---------- */
+.ptime {
+  padding: 1rem 1.1rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.ptime__tabs {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  margin-bottom: 0.7rem;
+  border-radius: 999px;
+  background: #f1f2f6;
+}
+
+.ptime__tab {
+  padding: 0.4rem 0.9rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: 600 0.82rem var(--head);
+  cursor: pointer;
+}
+
+.ptime__tab:hover {
+  color: var(--ink);
+}
+
+.ptime__tab.is-active {
+  background: #14172a;
+  color: #fff;
+}
+
+.ptime__tab:focus-visible {
+  outline: 2px solid var(--g1);
+  outline-offset: 2px;
+}
+
+.ptime__charts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8rem;
+}
+
+.ptime__charts svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ptime .ttl {
+  font: 500 10.5px var(--body);
+  fill: var(--muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.ptime .tick {
+  font: 11px var(--body);
+  fill: var(--faint);
+}
+
+.ptime .ax {
+  stroke: rgba(11, 16, 32, 0.08);
+}
+
+.ptime .mark {
+  stroke: rgba(11, 16, 32, 0.3);
+  stroke-dasharray: 3 3;
+}
+
+.ptime .chance {
+  stroke: rgba(11, 16, 32, 0.35);
+  stroke-dasharray: 2 3;
+}
+
+.ptime .mlab {
+  font: 11px var(--body);
+  fill: var(--ink-2);
+}
+
+.ptime .band {
+  opacity: 0.14;
+}
+
+.ptime .ln {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.ptime__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.1rem;
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--ink-2);
+}
+
+.ptime__legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.ptime__legend i {
+  display: inline-block;
+  width: 16px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+@media (max-width: 620px) {
+  .ptime {
+    padding: 0.8rem 0.7rem;
+  }
+  /* one chart per row; kept wide enough to read, so the pair scrolls sideways like the other figures */
+  .ptime__charts {
+    grid-template-columns: 1fr;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .ptime__charts svg {
+    width: 460px;
+    max-width: none;
+  }
+}

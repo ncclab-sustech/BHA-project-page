@@ -45,13 +45,12 @@
     <!-- Wordmark face, only the letters B, H, A (a few KB) -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@900&text=BHA&display=block" />
     <link rel="stylesheet" href="styles.css?v=19" />
-    <link rel="stylesheet" href="paper.css?v=25" />
+    <link rel="stylesheet" href="paper.css?v=26" />
   </head>
   <body>
     <nav class="nav nav--plain" id="nav">
       <a class="nav__brand" href="#top"><span class="nav__logo" aria-hidden="true"></span>BHA</a>
       <div class="nav__links">
-        <a href="#abstract" data-i18n="nav.abstract">Abstract</a>
         <a href="#decoder" data-i18n="nav.demo">Demo</a>
         <a href="#method" data-i18n="nav.method">Method</a>
         <a href="#analysis" data-i18n="nav.analysis">Analysis</a>
@@ -116,14 +115,6 @@
           </div>
           <p class="tg__cap"><span data-i18n="tg.cap">Held-out test images (top rows) and an image BHA generates from the recording made while each was viewed (bottom rows). The same architecture and recipe for all four recordings, with a separate model for each. Examples are chosen by hand; for EEG, so are the participant and which of three generated images is shown.</span> <span class="tg__cap-steps" data-i18n="tg.cap2">The bottom rows first replay how each image was generated: the latent predicted from the recording, the same latent with noise added, then the estimate a frozen SDXL-Turbo makes of the image after each of its three denoising steps.</span></p>
           <p class="tldr"><b>TL;DR</b> <span data-i18n="ph.tldr">BHA distils four vision models (OpenCLIP, DFN, MAE, DINOv2) into one brain encoder and keeps a read-out for each of them instead of fusing them into a single target. Composing their matching scores retrieves and reconstructs the picture a person is looking at from EEG, MEG, fMRI or multi-unit recordings, and each read-out shows which visual representation the brain signal carries, where and when.</span></p>
-        </div>
-      </section>
-
-      <!-- ================= ABSTRACT ================= -->
-      <section id="abstract" class="sec sec--soft">
-        <div class="wrap wrap--text">
-          <h2 class="h2" data-i18n="abs.title">Abstract</h2>
-          <p class="abs" data-i18n="abs.body">Brain decoding typically aligns neural recordings with features from a pretrained vision model. To enrich this target, prior work aligns brain signals to multiple layers of a model, mirroring the visual hierarchy, or fuses features from several models. Both, however, distill into a single target space, whose similarity geometry need not retain the complementary structure that each teacher captures. We introduce BHA (Beyond Hierarchical Alignment) to learn shared brain-visual alignment while composing predictions across distinct visual spaces. BHA jointly learns the brain encoder and the fused visual target, allowing visual supervision to adapt to brain signals. To retain each teacher's structure, teacher-specific readouts additionally predict each teacher's own space. Learned weights compose their matching scores with the shared score, allowing complementary notions of visual similarity to contribute to retrieval. The same brain representation also drives reconstruction through semantic and spatial adapters into a pretrained generator. BHA improves within-subject retrieval on EEG and MEG, with gains persisting under reduced EEG training data. To examine what distinct visual spaces contribute, we analyze the learned representations and their matching behavior. Experts can assign opposing contributions to the same image regions, while learned model neurons exhibit semantic selectivity. These findings suggest that shared alignment can support distinct visual matching functions that can be composed for brain decoding.</p>
         </div>
       </section>
 
@@ -201,7 +192,18 @@
             <figcaption data-i18n-html="ana.c2"><b>Which teachers the brain predicts.</b> Out of the box, DFN is the most predictable from EEG and the self-supervised teachers are barely predictable. After a small adapter trained on brain data they come close: the information was there in a different form.</figcaption>
           </figure>
           <figure class="pfig">
-            <div class="ptab__scroll pscroll"><img src="assets/home/fig_time.webp" width="1900" height="667" loading="lazy" alt="Retrieval accuracy when 50 ms windows of the recording are deleted or kept alone" /></div>
+            <div class="ptime" id="ptime">
+              <div class="ptime__tabs" role="group" aria-label="Dataset">
+                <button type="button" class="ptime__tab is-active" data-ptime="eeg" aria-pressed="true">THINGS-EEG2</button>
+                <button type="button" class="ptime__tab" data-ptime="meg" aria-pressed="false">THINGS-MEG</button>
+              </div>
+              <div class="ptime__charts">
+                <svg id="ptime-del" viewBox="0 0 520 300" role="img" aria-label="Retrieval accuracy lost when a 50 ms window of the recording is deleted"></svg>
+                <svg id="ptime-keep" viewBox="0 0 520 300" role="img" aria-label="Retrieval accuracy when only a 50 ms window of the recording is kept"></svg>
+              </div>
+              <div class="ptime__legend" id="ptime-legend"></div>
+              <noscript><img src="assets/home/fig_time.webp" width="1900" height="667" alt="Retrieval accuracy when 50 ms windows of the recording are deleted or kept alone" /></noscript>
+            </div>
             <figcaption data-i18n-html="ana.c3"><b>When the decision is made.</b> Deleting 50 ms windows of the recording shows two that matter, near 100 ms and 220 ms after the picture appears, and the teachers do not depend on them equally.</figcaption>
           </figure>
           <p class="pmore"><a href="report.html#s8" data-i18n="ana.more">All analyses, including fMRI and MUA, in the technical report →</a></p>
@@ -313,7 +315,7 @@
       </div>
     </footer>
 
-    <script src="i18n.js?v=32"></script>
-    <script src="script.js?v=27" defer></script>
+    <script src="i18n.js?v=33"></script>
+    <script src="script.js?v=28" defer></script>
   </body>
 </html>
