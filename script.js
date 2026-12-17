@@ -1275,4 +1275,56 @@
       if (barsList && barsList.children.length) renderBars(currentMod);
     });
   }
+  // Front page: the timing figure, drawn from the same data as the technical report (Fig. 19), so its two
+  // datasets can be switched. 50 ms windows, 10 ms stride; left, Top-1 lost when a window is deleted; right,
+  // Top-1 when only that window is kept.
+  (function paperTime() {
+    var box = document.getElementById("ptime");
+    if (!box) return;
+    var DATA = null, cur = "eeg";
+    var COL = { bha: "#2b5cff", shared_fusion: "#7c3aed", dfn: "#f59e0b", openclip: "#06c7f1", mae: "#16a34a", dinov2l: "#ff3d81" };
+    var LAB = { bha: "ins.l5.composed", shared_fusion: "ins.l3.shared", dfn: "DFN-6", openclip: "OpenCLIP", mae: "MAE-18", dinov2l: "DINOv2-12" };
+    function lab(e) { return LAB[e].indexOf("ins.") === 0 ? t(LAB[e]) : LAB[e]; }
+    function chart(svg, D, key, sdKey, title, chance) {
+      if (!svg) return;
+      var W = 520, H = 300, L = 42, R = 14, Tp = 30, B = 40, xs = D.centers, xmax = 800, ymax = 0;
+      Object.keys(D.series).forEach(function (e) { D.series[e][key].forEach(function (v) { ymax = Math.max(ymax, v); }); });
+      ymax = ymax <= 8 ? 8 : ymax <= 12 ? 12 : Math.ceil(ymax / 20) * 20;      // four equal steps with whole-number labels
+      var X = function (v) { return L + (v / xmax) * (W - L - R); }, Y = function (v) { return Tp + (1 - v / ymax) * (H - Tp - B); };
+      var s = '<text class="ttl" x="' + L + '" y="18">' + title + "</text>";
+      for (var g = 0; g <= ymax; g += ymax / 4) s += '<line class="ax" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(g) + '" y2="' + Y(g) + '"/><text class="tick" x="' + (L - 6) + '" y="' + (Y(g) + 4) + '" text-anchor="end">' + Math.round(g) + "</text>";
+      [0, 200, 400, 600, 800].forEach(function (x) { s += '<text class="tick" x="' + X(x) + '" y="' + (H - B + 18) + '" text-anchor="middle">' + x + "</text>"; });
+      s += '<text class="tick" x="' + (W - R) + '" y="' + (H - 6) + '" text-anchor="end">' + t("ins.l5.x") + "</text>";
+      [100, 220].forEach(function (m) { s += '<line class="mark" x1="' + X(m) + '" x2="' + X(m) + '" y1="' + Tp + '" y2="' + (H - B) + '"/><text class="mlab" x="' + (X(m) + 4) + '" y="' + (Tp + 12) + '">' + m + " ms</text>"; });
+      if (chance != null) s += '<line class="chance" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(chance) + '" y2="' + Y(chance) + '"/>';
+      var b = D.series.bha, up = "", dn = "";
+      xs.forEach(function (x, i) { up += (i ? "L" : "M") + X(x).toFixed(1) + " " + Y(Math.min(ymax, b[key][i] + b[sdKey][i])).toFixed(1) + " "; });
+      for (var i = xs.length - 1; i >= 0; i--) dn += "L" + X(xs[i]).toFixed(1) + " " + Y(Math.max(0, b[key][i] - b[sdKey][i])).toFixed(1) + " ";
+      s += '<path class="band" d="' + up + dn + 'Z" fill="' + COL.bha + '"/>';
+      ["dinov2l", "mae", "openclip", "dfn", "shared_fusion", "bha"].forEach(function (e) {
+        var d = "";
+        xs.forEach(function (x, i) { d += (i ? "L" : "M") + X(x).toFixed(1) + " " + Y(Math.max(0, D.series[e][key][i])).toFixed(1) + " "; });
+        s += '<path class="ln" d="' + d + '" stroke="' + COL[e] + '" stroke-width="' + (e === "bha" ? 2.6 : 1.5) + '" opacity="' + (e === "bha" ? 1 : 0.8) + '"/>';
+      });
+      svg.innerHTML = s;
+    }
+    function render() {
+      var D = DATA && DATA[cur];
+      if (!D) return;
+      chart(document.getElementById("ptime-del"), D, "del", "delSd", t("ins.l5.delete") + " · " + t("ins.l5.pp"), null);
+      chart(document.getElementById("ptime-keep"), D, "keep", "keepSd", t("ins.l5.keep") + " · " + t("ins.l5.top1"), 0.5);
+      var lg = document.getElementById("ptime-legend");
+      if (lg) lg.innerHTML = ["bha", "shared_fusion", "dfn", "openclip", "mae", "dinov2l"].map(function (e) { return '<span><i style="background:' + COL[e] + '"></i>' + lab(e) + "</span>"; }).join("");
+    }
+    var tabs = [].slice.call(box.querySelectorAll(".ptime__tab"));
+    tabs.forEach(function (b) {
+      b.addEventListener("click", function () {
+        cur = b.getAttribute("data-ptime");
+        tabs.forEach(function (x) { var on = x === b; x.classList.toggle("is-active", on); x.setAttribute("aria-pressed", on ? "true" : "false"); });
+        render();
+      });
+    });
+    fetch("assets/insight/temporal.json").then(function (r) { return r.json(); }).then(function (d) { DATA = d; render(); }).catch(function () { box.classList.add("is-static"); });
+    if (I18N && I18N.onChange) I18N.onChange(render);
+  })();
 })();
