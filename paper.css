@@ -1087,12 +1087,12 @@ a.pb--line:hover {
    tab once per replay, in step with the tiles (same length and delay as tg-st0..3); script.js brings up the
    next recording when a replay ends. Without step strips the tab fills once and the next recording comes up. */
 .tg--auto .tg__tab.is-active .tg__prog {
-  animation: tg-prog 4.7s linear forwards;
+  animation: tg-prog 4.5s linear forwards;
 }
 
 /* not tied to tg--auto: it starts in the same frame as the tiles, whenever that is */
 .tg__tab.is-active.is-run .tg__prog {
-  animation: tg-prog-run 4.7s linear 40ms infinite both;
+  animation: tg-prog-run 4.5s linear 40ms infinite both;
 }
 
 .tg.is-off .tg__tab.is-active .tg__prog {
@@ -1132,9 +1132,17 @@ a.pb--line:hover {
     opacity: 0;
   }
 
+  /* A change of recording is one more beat of the replay: the recording being left lies on top and
+     dissolves over the one coming up, as long and as evenly as one state dissolves into the next. */
   .tg__panel.is-leave {
     pointer-events: none;
-    animation: tg-leave 0.36s ease both;
+    z-index: 1;
+    animation: tg-leave 0.26s linear both;
+  }
+
+  /* the one coming up is already on its first state underneath (script.js takes is-swap off after the dissolve) */
+  .tg__panel.is-swap .tg__st[data-k="0"] {
+    opacity: 1 !important;
   }
 
   .tg__panel.is-play .tg__row--out img {
@@ -1179,9 +1187,9 @@ a.pb--line:hover {
    step) stacks them over the final picture. While a recording is up, all of its tiles go through
    those states together, one state at a time, hold on the final picture, and start over: the same
    steps the generator went through. The line under the row names the state on screen.
-   A recording stays up for exactly one cycle (see tg-prog-run and the tour in script.js): about 3.9 s
-   of states, then the final picture for 0.8 s, and the next recording comes up. Tiles without a strip keep the
-   plain unveiling above. */
+   A recording stays up for exactly one cycle (see tg-prog-run and the tour in script.js): five states of
+   0.9 s each, the final picture being the last, and the next recording comes up on the same beat. Tiles
+   without a strip keep the plain unveiling above. */
 .tg__st {
   position: absolute;
   inset: 0;
@@ -1245,7 +1253,7 @@ a.pb--line:hover {
 
   /* is-steps is set on the panel once all of its strips are in, so every tile starts on the same frame */
   .tg__panel.is-steps.is-active .tg__st {
-    animation: 4.7s linear 40ms infinite both;
+    animation: 4.5s linear 40ms infinite both;
   }
 
   .tg__panel.is-steps.is-active .tg__st[data-k="0"] {
@@ -1266,7 +1274,7 @@ a.pb--line:hover {
 
   /* the line under the row follows along: each name is lit while its state is on the tiles */
   .tg__panel.is-steps.is-active .tg__steps li {
-    animation: 4.7s linear 40ms infinite both;
+    animation: 4.5s linear 40ms infinite both;
   }
 
   .tg__panel.is-steps.is-active .tg__steps li:nth-child(1) {
@@ -1313,19 +1321,19 @@ a.pb--line:hover {
   }
 }
 
-/* One cycle of 4.7 s. The top layer (the latent) comes in over the final picture, then the layers
-   dissolve from the top down; a lower layer is switched on only once the one above covers it.
-   latent 0 to 1.2 s, noise to 1.8 s, after step 1 to 2.7 s, after step 2 to 3.6 s, then the final picture
-   (fully up at 3.9 s) until the cycle ends at 4.7 s. */
+/* One cycle of 4.5 s, five states of 0.9 s: each dissolves into the next over 0.26 s and is then fully up
+   for 0.64 s. The top layer (the latent) comes in over the final picture, then the layers dissolve from the
+   top down; a lower layer is switched on only once the one above covers it.
+   latent 0 to 0.9 s, noise to 1.8 s, after step 1 to 2.7 s, after step 2 to 3.6 s, final picture to 4.5 s. */
 @keyframes tg-st0 {
   0% {
     opacity: 0;
   }
-  5.53%,
-  25.59% {
+  5.78%,
+  20% {
     opacity: 1;
   }
-  31.12%,
+  25.78%,
   100% {
     opacity: 0;
   }
@@ -1333,14 +1341,14 @@ a.pb--line:hover {
 
 @keyframes tg-st1 {
   0%,
-  5.53% {
+  5.78% {
     opacity: 0;
   }
-  5.67%,
-  38.31% {
+  5.92%,
+  40% {
     opacity: 1;
   }
-  43.84%,
+  45.78%,
   100% {
     opacity: 0;
   }
@@ -1348,14 +1356,14 @@ a.pb--line:hover {
 
 @keyframes tg-st2 {
   0%,
-  5.53% {
+  5.78% {
     opacity: 0;
   }
-  5.67%,
-  57.39% {
+  5.92%,
+  60% {
     opacity: 1;
   }
-  62.93%,
+  65.78%,
   100% {
     opacity: 0;
   }
@@ -1363,14 +1371,14 @@ a.pb--line:hover {
 
 @keyframes tg-st3 {
   0%,
-  5.53% {
+  5.78% {
     opacity: 0;
   }
-  5.67%,
-  76.62% {
+  5.92%,
+  80% {
     opacity: 1;
   }
-  82.15%,
+  85.78%,
   100% {
     opacity: 0;
   }
@@ -1378,10 +1386,10 @@ a.pb--line:hover {
 
 @keyframes tg-lab0 {
   0%,
-  28.21% {
+  22.89% {
     color: var(--g1);
   }
-  28.35%,
+  23.03%,
   100% {
     color: var(--muted);
   }
@@ -1389,14 +1397,14 @@ a.pb--line:hover {
 
 @keyframes tg-lab1 {
   0%,
-  28.21% {
+  22.89% {
     color: var(--muted);
   }
-  28.35%,
-  40.94% {
+  23.03%,
+  42.89% {
     color: var(--g1);
   }
-  41.07%,
+  43.03%,
   100% {
     color: var(--muted);
   }
@@ -1404,14 +1412,14 @@ a.pb--line:hover {
 
 @keyframes tg-lab2 {
   0%,
-  40.94% {
+  42.89% {
     color: var(--muted);
   }
-  41.07%,
-  60.02% {
+  43.03%,
+  62.89% {
     color: var(--g1);
   }
-  60.16%,
+  63.03%,
   100% {
     color: var(--muted);
   }
@@ -1419,14 +1427,14 @@ a.pb--line:hover {
 
 @keyframes tg-lab3 {
   0%,
-  60.02% {
+  62.89% {
     color: var(--muted);
   }
-  60.16%,
-  79.24% {
+  63.03%,
+  82.89% {
     color: var(--g1);
   }
-  79.38%,
+  83.03%,
   100% {
     color: var(--muted);
   }
@@ -1434,10 +1442,10 @@ a.pb--line:hover {
 
 @keyframes tg-lab4 {
   0%,
-  79.24% {
+  82.89% {
     color: var(--muted);
   }
-  79.38%,
+  83.03%,
   100% {
     color: var(--g1);
   }
