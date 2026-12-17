@@ -11,8 +11,8 @@ BHA decodes the picture a person is looking at from a brain recording. One brain
 four vision models at once; the same recipe reads EEG, MEG, fMRI and multi-unit activity (MUA) from
 inside the cortex.
 
-This repository holds only the static website (HTML, CSS, JavaScript, figures and videos). Code and
-models: coming soon.
+This repository holds only the static website (HTML, CSS, JavaScript, figures and videos). Code:
+[ncclab-sustech/BHA](https://github.com/ncclab-sustech/BHA); models: [LidongYang/BHA](https://huggingface.co/LidongYang/BHA).
 
 ```bibtex
 @misc{li2026bha,
