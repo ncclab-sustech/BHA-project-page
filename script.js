@@ -1148,12 +1148,19 @@
       panels.forEach(function (p, k) {
         clearTimeout(p._tgLeave); p.classList.remove("is-leave");
         if (k === i) { p.hidden = false; p.classList.add("is-active"); return; }
-        p.classList.remove("is-active", "is-play", "is-pick");
-        // the recording being left fades out over the one coming up
-        if (move && k === prev) { p.classList.add("is-leave"); p._tgLeave = setTimeout(function () { p.hidden = true; p.classList.remove("is-leave"); }, 360); }
+        clearTimeout(p._tgSwap); p.classList.remove("is-active", "is-play", "is-pick", "is-swap");
+        // the recording being left dissolves over the one coming up, as one state dissolves into the next (paper.css)
+        if (move && k === prev) { p.classList.add("is-leave"); p._tgLeave = setTimeout(function () { p.hidden = true; p.classList.remove("is-leave"); }, 280); }
         else p.hidden = true;
       });
-      if (move) play(panels[i]);
+      if (!move) return;
+      var p = panels[i];
+      // A recording that replays its steps comes up already on its first state, under the one dissolving away,
+      // so the change is one more beat of the replay. Without step strips it keeps the plain unveiling.
+      if (i !== prev && p.classList.contains("is-steps")) {
+        clearTimeout(p._tgEnd); p.classList.remove("is-wait", "is-play"); p.classList.add("is-swap");
+        clearTimeout(p._tgSwap); p._tgSwap = setTimeout(function () { p.classList.remove("is-swap"); }, 330);
+      } else play(p);
     }
     // The tour: each recording stays up for one full replay of its steps, then the next one comes up, round and
     // round. Picking a tab jumps there and the tour goes on from it. It waits while a pair is being pointed at
