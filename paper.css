@@ -137,13 +137,27 @@ body {
   font-weight: 600;
 }
 
-/* the project mark, at the head of the title's first line */
+/* the project mark stands left of the wordmark; the pair is centred as one */
+.ph__brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3em;
+  margin: 0 auto 0.5rem;
+  font-size: 1.7em;
+  line-height: 1;
+}
+
+.ph__brand .ph__name {
+  margin: 0;
+  font-size: 1em;
+}
+
 .ph__logo {
-  display: inline-block;
+  display: block;
+  flex: none;
   width: auto;
-  height: 1.16em;
-  margin-right: 0.28em;
-  vertical-align: -0.2em;
+  height: 0.86em;
 }
 
 .ph__authors {
@@ -864,7 +878,7 @@ a.pb--line:hover {
     font-size: 1.36rem;
     line-height: 1.22;
   }
-  .ph__name {
+  .ph__brand {
     font-size: 2em;
     margin-bottom: 0.4rem;
   }
