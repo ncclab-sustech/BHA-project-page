@@ -25,3 +25,10 @@ This repository holds only the static website (HTML, CSS, JavaScript, figures an
   url           = {https://arxiv.org/abs/2611.36444}
 }
 ```
+
+## License
+
+The code of the page (HTML, CSS, JavaScript) is released under the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE).
+The paper, figures, videos and logo are © 2026 The BHA authors; please cite the paper when you reuse them.
+Third-party material shown on the page, such as stimulus images and recordings from THINGS-EEG2, THINGS-MEG,
+NSD, TVSD and other data sets, keeps its own terms.
