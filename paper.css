@@ -1620,3 +1620,33 @@ a.pb--line:hover {
     max-width: none;
   }
 }
+
+/* ---------- title block: background ---------- */
+/* The four fields of the mark, enlarged: rings, hatching, dots and grid. It reaches from the title down
+   behind the teaser card and fades out there; the middle stays white for the text. Painted below the
+   page content (negative layer of the page, not of the header), so the teaser card lies on top of it. */
+.ph {
+  position: relative;
+}
+.ph::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -19rem 0;
+  z-index: -1;
+  background: url("assets/hero-bg.svg?v=4") center / 100% 100% no-repeat;
+  opacity: 0.34;
+  -webkit-mask-image: radial-gradient(ellipse 46% 44% at 50% 30%, transparent 80%, #000 150%), linear-gradient(#000 66%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: radial-gradient(ellipse 46% 44% at 50% 30%, transparent 80%, #000 150%), linear-gradient(#000 66%, transparent 100%);
+  mask-composite: intersect;
+  pointer-events: none;
+}
+
+/* phones: the text fills the width, so the textures keep to the corners and are lighter */
+@media (max-width: 760px) {
+  .ph::before {
+    opacity: 0.24;
+    -webkit-mask-image: radial-gradient(ellipse 62% 46% at 50% 36%, transparent 82%, #000 150%), linear-gradient(#000 66%, transparent 100%);
+    mask-image: radial-gradient(ellipse 62% 46% at 50% 36%, transparent 82%, #000 150%), linear-gradient(#000 66%, transparent 100%);
+  }
+}

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none">
+  <!-- Title-block background: the four fields of the BHA mark, enlarged.
+       Rings, hatching, dots and grid are the textures of the four parts of the logo.
+       No viewBox: shapes are given as fractions of the block, textures in pixels. -->
+  <defs>
+    <clipPath id="f" clipPathUnits="objectBoundingBox"><path d="M0 0H.552L.483.667 .293.765H0Z"/></clipPath>
+    <clipPath id="p" clipPathUnits="objectBoundingBox"><path d="M.552 0H1V.22L.741.529 .483.667Z"/></clipPath>
+    <clipPath id="o" clipPathUnits="objectBoundingBox"><path d="M1 .22V1H.775L.759.745 .741.529Z"/></clipPath>
+    <clipPath id="t" clipPathUnits="objectBoundingBox"><path d="M0 .765H.293L.741.529 .759.745 .775 1H0Z"/></clipPath>
+    <radialGradient id="rings" gradientUnits="userSpaceOnUse" cx="0" cy="76.5%" r="26" spreadMethod="repeat">
+      <stop offset="0" stop-color="#2b5cff" stop-opacity="0"/>
+      <stop offset=".86" stop-color="#2b5cff" stop-opacity="0"/>
+      <stop offset=".91" stop-color="#2b5cff" stop-opacity="1"/>
+      <stop offset=".95" stop-color="#2b5cff" stop-opacity="1"/>
+      <stop offset="1" stop-color="#2b5cff" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="hatch" patternUnits="userSpaceOnUse" width="22" height="22" patternTransform="rotate(14)">
+      <path d="M11 0V22" stroke="#7c3aed" stroke-width="1.6"/>
+    </pattern>
+    <pattern id="dots" patternUnits="userSpaceOnUse" width="22" height="19">
+      <circle cx="5.5" cy="4.75" r="2.2" fill="#ff3d81"/>
+      <circle cx="16.5" cy="14.25" r="2.2" fill="#ff3d81"/>
+    </pattern>
+    <pattern id="grid" patternUnits="userSpaceOnUse" width="22" height="22">
+      <path d="M22 .75H.75V22" fill="none" stroke="#06a9d6" stroke-width="1.5"/>
+    </pattern>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#rings)" clip-path="url(#f)"/>
+  <rect width="100%" height="100%" fill="url(#hatch)" clip-path="url(#p)"/>
+  <rect width="100%" height="100%" fill="url(#dots)" clip-path="url(#o)"/>
+  <rect width="100%" height="100%" fill="url(#grid)" clip-path="url(#t)"/>
+  <!-- the three white seams of the mark -->
+  <g stroke="#fff" stroke-width="22" stroke-linecap="round">
+    <line x1="55.2%" y1="-2%" x2="48.3%" y2="66.7%"/>
+    <line x1="102%" y1="19.6%" x2="74.1%" y2="52.9%"/>
+    <line x1="74.1%" y1="52.9%" x2="77.5%" y2="102%"/>
+    <line x1="29.3%" y1="76.5%" x2="74.1%" y2="52.9%"/>
+    <line x1="-2%" y1="76.5%" x2="29.3%" y2="76.5%"/>
+  </g>
+</svg>
