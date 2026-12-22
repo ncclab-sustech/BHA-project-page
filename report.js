@@ -144,9 +144,9 @@
   put("fig-recon", multi({ label: "Reconstruction metrics on THINGS-EEG2 against prior methods", left: 160,
     rows: [{ n: "ATM-S" }, { n: "CC-All" }, { n: "AVDE" }, { n: "MBP" }, { n: "BHA", c: C.blue }, { n: "BHA + VAE-guided", c: C.violet }],
     panels: [
-      { n: "PixCorr ↑", max: 0.36, v: [0.130, 0.143, 0.147, 0.195, 0.277, 0.283], marks: [["true feature", 0.288, C.ink], ["chance", 0.112, C.pink]] },
-      { n: "SSIM ↑", max: 0.56, v: [0.339, 0.347, 0.366, 0.336, 0.454, 0.464], marks: [["true feature", 0.443, C.ink], ["chance", 0.400, C.pink]] },
-      { n: "CLIP identification ↑", max: 1.0, v: [0.716, 0.715, 0.747, 0.808, 0.830, 0.830], marks: [["true feature", 1.0, C.ink], ["chance", 0.491, C.pink]] }] }));
+      { n: "PixCorr ↑", max: 0.36, v: [0.130, 0.143, 0.147, 0.195, 0.274, 0.280], marks: [["true feature", 0.288, C.ink], ["chance", 0.106, C.pink]] },
+      { n: "SSIM ↑", max: 0.56, v: [0.339, 0.347, 0.366, 0.336, 0.459, 0.469], marks: [["true feature", 0.443, C.ink], ["chance", 0.402, C.pink]] },
+      { n: "CLIP identification ↑", max: 1.0, v: [0.716, 0.715, 0.747, 0.808, 0.831, 0.831], marks: [["true feature", 1.0, C.ink], ["chance", 0.492, C.pink]] }] }));
   put("fig-nsd", multi({ label: "BHA against published fMRI decoders on the Natural Scenes Dataset", left: 160,
     rows: [{ n: "Takagi & Nishimoto" }, { n: "Brain Diffuser" }, { n: "MindEye" }, { n: "MindEye2" }, { n: "BHA", c: C.blue }],
     panels: [

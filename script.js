@@ -25,9 +25,9 @@
   };
   // reconstruction: [metric, axis maximum, [recording, BHA, strongest published, its name]]
   var REC = [
-    ["PixCorr", 0.35, [["EEG", 0.277, 0.195, "MBP"], ["fMRI", 0.239, 0.322, "MindEye2"], ["MUA", 0.268, 0.221, "FuzzyAlign"]]],
-    ["SSIM", 0.55, [["EEG", 0.454, 0.336, "MBP"], ["fMRI", 0.419, 0.431, "MindEye2"], ["MUA", 0.465, 0.424, "FuzzyAlign"]]],
-    ["CLIP", 1.0, [["EEG", 0.830, 0.808, "MBP"], ["fMRI", 0.947, 0.930, "MindEye2"], ["MUA", 0.879, 0.839, "FuzzyAlign"]]]
+    ["PixCorr", 0.35, [["EEG", 0.274, 0.195, "MBP"], ["fMRI", 0.239, 0.322, "MindEye2"], ["MUA", 0.268, 0.221, "FuzzyAlign"]]],
+    ["SSIM", 0.55, [["EEG", 0.459, 0.336, "MBP"], ["fMRI", 0.419, 0.431, "MindEye2"], ["MUA", 0.465, 0.424, "FuzzyAlign"]]],
+    ["CLIP", 1.0, [["EEG", 0.831, 0.808, "MBP"], ["fMRI", 0.947, 0.930, "MindEye2"], ["MUA", 0.879, 0.839, "FuzzyAlign"]]]
   ];
 
   var SUBS = {};

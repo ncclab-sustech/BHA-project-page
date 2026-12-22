@@ -78,7 +78,7 @@
           <p class="rp-lead">Brain decoders are usually trained to imitate one pretrained vision model. We show that this hidden choice matters, that learning from several teachers at once is better, and that most of the gain comes from a simple place: composing teacher-specific matching scores rather than from any particular readout architecture.</p>
           <ol class="rp-findings">
             <li><b>State of the art on both public benchmarks.</b> Within-participant 200-way retrieval reaches 87.0% Raw / 93.9% CSLS-2 Top-1 on THINGS-EEG2<span class="cites">[<a class="cite" href="#ref-gifford2022">1</a>]</span> (previous best 82.6%) and 55.6% / 68.1% on THINGS-MEG<span class="cites">[<a class="cite" href="#ref-hebart2023">2</a>]</span> (48.0%). Raw scores beat the best prior method on 8 of 10 EEG participants; CSLS-2 on all 10.</li>
-            <li><b>Better reconstructions without touching the generator.</b> PixCorr 0.277, SSIM 0.454 and CLIP identification 0.830 against 0.195 / 0.336 / 0.808 for the strongest prior method, with SDXL-Turbo<span class="cites">[<a class="cite" href="#ref-sauer2024">3</a>]</span> and IP-Adapter<span class="cites">[<a class="cite" href="#ref-ye2023">4</a>]</span> kept frozen. Permuting the predicted conditions drops identification to chance, so the images carry stimulus-specific information.</li>
+            <li><b>Better reconstructions without touching the generator.</b> PixCorr 0.274, SSIM 0.459 and CLIP identification 0.831 against 0.195 / 0.336 / 0.808 for the strongest prior method, with SDXL-Turbo<span class="cites">[<a class="cite" href="#ref-sauer2024">3</a>]</span> and IP-Adapter<span class="cites">[<a class="cite" href="#ref-ye2023">4</a>]</span> kept frozen. Permuting the predicted conditions drops identification to chance, so the images carry stimulus-specific information.</li>
             <li><b>The gain is composition, not capacity.</b> Composing the shared score with teacher-specific scores adds about 5 points over the shared readout alone and 6 over the pretrained backbone. A linear or MLP head on the same backbone stops 2 to 4 points short, and the readout family itself is not what matters.</li>
             <li><b>The recipe carries over to other recordings.</b> With only the input layer changed, the same architecture, trained on each dataset separately, reaches 92.9% 300-way Top-1 on fMRI (Natural Scenes Dataset<span class="cites">[<a class="cite" href="#ref-allen2022">5</a>]</span>), where it has the highest CLIP identification of the compared methods while MindEye2<span class="cites">[<a class="cite" href="#ref-scotti2024mindeye2">6</a>]</span> leads retrieval, and 100.0% 100-way Top-1 on multi-unit activity from macaque visual cortex (TVSD<span class="cites">[<a class="cite" href="#ref-papale2025">7</a>]</span>) against 62.8% for the best published decoder on the same split.</li>
             <li><b>Cross-participant transfer is the open problem.</b> On a participant never seen in training the decoder reaches 22.5% Raw / 30.4% CSLS-2 Top-1 on EEG: 45 times chance, but far below within-participant accuracy. Readout specialisation does not help here.</li>
@@ -141,13 +141,13 @@
               <tbody>
                 <tr class="ctl"><td>GT image feature (α=1)</td><td>0.288</td><td>0.443</td><td>0.947</td><td>0.992</td><td>0.999</td><td>1.000</td><td>0.406</td><td>0.265</td></tr>
                 <tr class="ctl"><td>GT latent (α=0)</td><td>0.997</td><td>0.959</td><td>1.000</td><td>1.000</td><td>1.000</td><td>1.000</td><td>0.017</td><td>0.012</td></tr>
-                <tr class="ctl"><td>Chance (permuted conditions)</td><td>0.112</td><td>0.400</td><td>0.501</td><td>0.475</td><td>0.498</td><td>0.491</td><td>0.978</td><td>0.670</td></tr>
+                <tr class="ctl"><td>Chance (permuted conditions)</td><td>0.106</td><td>0.402</td><td>0.491</td><td>0.490</td><td>0.495</td><td>0.492</td><td>0.978</td><td>0.670</td></tr>
                 <tr><td>ATM-S</td><td>0.130</td><td>0.339</td><td>0.740</td><td>0.822</td><td>0.685</td><td>0.716</td><td>–</td><td>0.599</td></tr>
                 <tr><td>CC-All</td><td>0.143</td><td>0.347</td><td>0.754</td><td>0.623</td><td>0.669</td><td>0.715</td><td>–</td><td>0.590</td></tr>
                 <tr><td>AVDE</td><td>0.147</td><td>0.366</td><td>0.766</td><td>0.835</td><td>0.724</td><td>0.747</td><td>–</td><td>0.587</td></tr>
                 <tr><td>MBP</td><td>0.195</td><td>0.336</td><td>0.843</td><td>0.905</td><td>0.756</td><td>0.808</td><td>–</td><td>0.554</td></tr>
-                <tr class="ours"><td>BHA</td><td>0.277</td><td>0.454</td><td><b>0.874</b></td><td><b>0.922</b></td><td><b>0.791</b></td><td><b>0.830</b></td><td><b>0.845</b></td><td>0.516</td></tr>
-                <tr class="ours"><td>BHA + VAE-guided</td><td><b>0.283</b></td><td><b>0.464</b></td><td><b>0.874</b></td><td>0.921</td><td>0.790</td><td><b>0.830</b></td><td><b>0.845</b></td><td><b>0.515</b></td></tr>
+                <tr class="ours"><td>BHA</td><td>0.274</td><td>0.459</td><td><b>0.872</b></td><td><b>0.921</b></td><td><b>0.794</b></td><td><b>0.831</b></td><td><b>0.843</b></td><td>0.515</td></tr>
+                <tr class="ours"><td>BHA + VAE-guided</td><td><b>0.280</b></td><td><b>0.469</b></td><td><b>0.872</b></td><td><b>0.921</b></td><td>0.793</td><td><b>0.831</b></td><td><b>0.843</b></td><td><b>0.514</b></td></tr>
               </tbody></table></div>
           </details>
           <p>Two caveats. These are system-level comparisons: prior methods keep their own generators and sampling settings. And the metrics disagree about what "better" means. Richer pretraining of the backbone raises structural fidelity (SSIM 0.448 → 0.459 at α = 0.75) but not CLIP identification (0.841 → 0.831), which is why we report structure and semantics separately rather than as one score.</p>
@@ -168,7 +168,7 @@
                 <tr><th>Test images</th><td>200, objects unseen in training</td><td>200, objects unseen in training</td><td>1,000 scenes shared by all participants</td><td>100, objects unseen in training</td></tr>
                 <tr><th>Test query</th><td>Mean of 80 repetitions</td><td>Mean of 12 repetitions</td><td>Mean of 3 repetitions</td><td>Mean of 30 repetitions</td></tr>
                 <tr class="num"><th>Raw Top-1</th><td>87.0%<small>of 200</small></td><td>55.6%<small>of 200</small></td><td>92.9%<small>of 300 · 85.5% of 1,000</small></td><td>100.0%<small>of 100</small></td></tr>
-                <tr class="num"><th>CLIP identification</th><td>0.830</td><td>–</td><td>0.947</td><td>0.879</td></tr>
+                <tr class="num"><th>CLIP identification</th><td>0.831</td><td>–</td><td>0.947</td><td>0.879</td></tr>
               </tbody></table></div>
             <figcaption><b>Figure 6. One recipe, four recordings.</b> The brain model, the four teachers, the two training stages and the frozen generator are the same in every column; fMRI and MUA reuse the THINGS-MEG hyperparameters unchanged. Raw Top-1 is Brain → Image retrieval without rescoring. Candidate sets and stimuli differ across datasets, so the columns are not comparable with each other. CLIP identification is the two-way score of the reconstructions; the manuscript does not evaluate MEG reconstructions.</figcaption>
           </figure>
@@ -692,6 +692,6 @@
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
-    <script src="report.js?v=13" defer></script>
+    <script src="report.js?v=14" defer></script>
   </body>
 </html>
